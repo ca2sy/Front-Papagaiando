@@ -82,7 +82,6 @@ export default function HeaderPerfil({
         </div>
 
         <div className="flex items-center gap-2">
-          {tutorial}
           <button
             onClick={() => setMenuAberto(true)}
             aria-label="Abrir menu"
@@ -143,7 +142,17 @@ export default function HeaderPerfil({
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3">
+        <nav
+          className="flex-1 overflow-y-auto p-3"
+          onClickCapture={(event) => {
+            if (
+              event.target instanceof Element &&
+              event.target.closest('[data-tour="tutorial"]')
+            ) {
+              setMenuAberto(false);
+            }
+          }}
+        >
           {itens.map((item) => (
             <button
               key={item.acao}
@@ -156,6 +165,11 @@ export default function HeaderPerfil({
               {item.texto}
             </button>
           ))}
+          {tutorial && (
+            <div className="mt-2 border-t border-[#D8E2EC] pt-2">
+              {tutorial}
+            </div>
+          )}
         </nav>
 
         <div className="border-t p-3">

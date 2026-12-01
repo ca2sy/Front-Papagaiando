@@ -80,12 +80,6 @@ const PASSOS_TUTORIAL = [
     descricao:
       "Toque em uma categoria para abrir os botões dela. Para ouvir uma mensagem, basta tocar uma vez no botão; o áudio começa automaticamente.",
   },
-  {
-    alvo: "tutorial",
-    titulo: "Rever este guia",
-    descricao:
-      "Use este botão para rever o guia. Os tutoriais também aparecem na primeira visita às telas principais de cada perfil.",
-  },
 ];
 
 export default function CategoriasPage() {

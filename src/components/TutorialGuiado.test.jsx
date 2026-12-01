@@ -58,6 +58,31 @@ describe("<TutorialGuiado />", () => {
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 
+  it("reabre automaticamente quando a versão do tutorial muda", async () => {
+    localStorage.setItem("tutorial:perfil-4:botoes", "concluido");
+    const passosNovos = [
+      {
+        alvo: "favorito",
+        titulo: "Favoritar um botão",
+        descricao: "Toque no coração para salvar.",
+      },
+    ];
+    const favorito = document.createElement("button");
+    favorito.dataset.tour = "favorito";
+    document.body.append(favorito);
+
+    render(
+      <TutorialGuiado
+        perfilId="perfil-4"
+        contexto="botoes"
+        versao={2}
+        passos={passosNovos}
+      />,
+    );
+
+    expect(await screen.findByText("Favoritar um botão")).toBeInTheDocument();
+  });
+
   it("abre o menu antes de destacar uma opção", async () => {
     const user = userEvent.setup();
     document.body.innerHTML = "";

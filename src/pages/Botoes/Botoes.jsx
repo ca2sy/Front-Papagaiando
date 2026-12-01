@@ -18,6 +18,7 @@ import { confirmar } from "../../components/confirmar";
 import { useModoEdicao } from "../../services/navegacao";
 import {
   atualizarFavorito,
+  ehFavorito,
   removerFavorito,
   sincronizarFavoritosDaCategoria,
 } from "../../services/favoritos";
@@ -36,9 +37,9 @@ const PASSOS_TUTORIAL = [
   },
   {
     alvo: "favorito",
-    titulo: "Adicionar aos favoritos",
+    titulo: "Favoritar um botão",
     descricao:
-      "Toque no coração para guardar o botão na área de favoritos da tela de categorias.",
+      "Toque no coração ao lado do botão para adicioná-lo aos favoritos. O coração preenchido indica que ele já está salvo; toque novamente para removê-lo.",
   },
   {
     alvo: "novo-botao",
@@ -66,12 +67,6 @@ const PASSOS_TUTORIAL = [
     titulo: "Editar perfil",
     descricao:
       "Esta opção leva ao formulário de edição do perfil, com campos de nome, imagem, prévia, salvar e cancelar.",
-  },
-  {
-    alvo: "tutorial",
-    titulo: "Rever este guia",
-    descricao:
-      "Você pode abrir este tutorial novamente a qualquer momento por este botão.",
   },
 ];
 
@@ -102,6 +97,8 @@ export default function BotoesPage() {
 
   const navigate = useNavigate();
   const [editando, setEditando] = useModoEdicao();
+  const botaoParaDemonstrarFavorito =
+    botoes.find((botao) => !ehFavorito(perfilId, botao.id)) || botoes[0];
 
   const carregarDados = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -338,6 +335,7 @@ export default function BotoesPage() {
           <TutorialGuiado
             perfilId={perfilId}
             contexto="botoes"
+            versao={2}
             passos={PASSOS_TUTORIAL}
           />
         }
@@ -399,7 +397,11 @@ export default function BotoesPage() {
                   carregandoAudio={audioPlayback.carregandoId === botao.id}
                   audioOcupado={audioPlayback.audioOcupado}
                   dataTour={index === 0 ? "primeiro-botao" : undefined}
-                  dataTourFavorito={index === 0 ? "favorito" : undefined}
+                  dataTourFavorito={
+                    botao.id === botaoParaDemonstrarFavorito?.id
+                      ? "favorito"
+                      : undefined
+                  }
                 />
 
                 {editando && botao.padrao && botao.personalizado && (

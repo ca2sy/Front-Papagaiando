@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { FiHelpCircle } from "react-icons/fi";
 
 function posicionarBalao(foco, largura, altura) {
@@ -48,9 +49,14 @@ function posicionarBalao(foco, largura, altura) {
   };
 }
 
-export default function TutorialGuiado({ perfilId, contexto, passos }) {
+export default function TutorialGuiado({
+  perfilId,
+  contexto,
+  passos,
+  versao,
+}) {
   const storageKey = perfilId
-    ? `tutorial:${perfilId}:${contexto}`
+    ? `tutorial:${perfilId}:${contexto}${versao ? `:v${versao}` : ""}`
     : null;
   const [aberto, setAberto] = useState(false);
   const [passosAtuais, setPassosAtuais] = useState([]);
@@ -188,14 +194,15 @@ export default function TutorialGuiado({ perfilId, contexto, passos }) {
         onClick={abrir}
         aria-label="Abrir tutorial"
         title="Rever tutorial"
-        className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-2 text-sm font-semibold text-[#004687] shadow transition hover:bg-[#b3daff] sm:gap-2 sm:px-3"
+        className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left font-semibold text-[#004687] transition hover:bg-[#b3daff]/50"
       >
         <FiHelpCircle size={20} aria-hidden="true" />
-        <span className="hidden sm:inline">Tutorial</span>
+        <span>Tutorial</span>
       </button>
 
       {aberto && passo && (
-        <>
+        createPortal(
+          <>
           {foco && (
             <div
               aria-hidden="true"
@@ -272,7 +279,9 @@ export default function TutorialGuiado({ perfilId, contexto, passos }) {
               </div>
             </div>
           </section>
-        </>
+          </>,
+          document.body,
+        )
       )}
     </>
   );
