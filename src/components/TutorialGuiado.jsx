@@ -225,9 +225,9 @@ export default function TutorialGuiado({
               left: posicaoBalao?.left ?? 16,
               top: posicaoBalao?.top ?? 16,
             }}
-            className="fixed z-[82] w-[min(calc(100vw-2rem),28rem)] rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+            className="fixed z-[82] flex max-h-[min(calc(100dvh-2rem),32rem)] w-[min(calc(100vw-2rem),28rem)] flex-col rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
           >
-            <div className="mb-3 flex items-start justify-between gap-4">
+            <div className="mb-3 flex shrink-0 items-start justify-between gap-4">
               <p className="text-sm font-semibold text-[#365FB3]">
                 Passo {indice + 1} de {passosAtuais.length}
               </p>
@@ -240,29 +240,33 @@ export default function TutorialGuiado({
                 ×
               </button>
             </div>
-            <h2
-              id="tutorial-titulo"
-              className="mb-2 text-xl font-bold text-[#1F3F80]"
-            >
-              {passo.titulo}
-            </h2>
-            <p className="text-sm leading-relaxed text-[#526B85]">
-              {passo.descricao}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <h2
+                id="tutorial-titulo"
+                className="mb-2 text-xl font-bold text-[#1F3F80]"
+              >
+                {passo.titulo}
+              </h2>
+              <p className="text-sm leading-relaxed text-[#526B85]">
+                {passo.descricao}
+              </p>
+            </div>
+
+            <div className="mt-5 flex shrink-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <button
                 type="button"
                 onClick={concluir}
-                className="text-sm font-semibold text-[#617A98] hover:underline"
+                className="order-2 text-sm font-semibold text-[#617A98] hover:underline sm:order-1"
               >
                 Pular tutorial
               </button>
-              <div className="flex gap-2">
+              <div className="order-1 flex gap-2 sm:order-2">
                 {indice > 0 && (
                   <button
                     type="button"
                     onClick={() => setIndice((atual) => atual - 1)}
-                    className="rounded-xl border border-[#A8BED6] px-4 py-2 text-sm font-semibold text-[#365FB3]"
+                    className="flex-1 rounded-xl border border-[#A8BED6] px-4 py-2 text-sm font-semibold text-[#365FB3] sm:flex-none"
                   >
                     Anterior
                   </button>
@@ -270,7 +274,7 @@ export default function TutorialGuiado({
                 <button
                   type="button"
                   onClick={avancar}
-                  className="rounded-xl bg-[#365FB3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F3F80]"
+                  className="flex-1 rounded-xl bg-[#365FB3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F3F80] sm:flex-none"
                 >
                   {indice === passosAtuais.length - 1
                     ? "Concluir"
