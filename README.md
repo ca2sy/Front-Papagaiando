@@ -19,4 +19,4 @@ npm test       # vitest + testing-library
 npm run build  # confere se o build de produção fecha sem erro
 ```
 
-Os testes ficam ao lado do que testam (`Componente.test.jsx`, `servico.test.js`). O workflow `.github/workflows/ci.yml` roda os três passos acima a cada push/PR na `main` — dá pra acompanhar na aba **Actions** do repositório.
+Os testes ficam ao lado do que testam (`Componente.test.jsx`, `servico.test.js`). O workflow `.github/workflows/ci.yml` roda os três passos acima a cada push/PR na `main` - dá pra acompanhar na aba **Actions** do repositório.
