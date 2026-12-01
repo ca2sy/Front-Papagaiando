@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import HeaderPerfil from "../../components/HeaderPerfil.jsx";
+import CreditoArasaac from "../../components/CreditoArasaac";
 import SenhaModal from "../../components/SenhaModal.jsx";
 import BotaoFala from "../../components/BotaoFala.jsx";
 import { API_BASE_URL, getApiError } from "../../services/api";
@@ -488,6 +489,7 @@ function CategoriaCard({ categoria, onClick, editando }) {
           className="h-full w-full object-contain"
         />
 
+        {categoria.padrao && <CreditoArasaac />}
         {editando && <SeloEditar />}
       </div>
 

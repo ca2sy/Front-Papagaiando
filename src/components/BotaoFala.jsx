@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { SeloEditar } from "./ModoEdicao";
+import CreditoArasaac from "./CreditoArasaac";
 import {
   alternarFavorito,
   ehFavorito,
@@ -44,6 +45,7 @@ export default function BotaoFala({
             e.target.src = "https://via.placeholder.com/200?text=📻";
           }}
         />
+        {botao.padrao && <CreditoArasaac />}
         {modoEdicao && <SeloEditar />}
       </div>
 
