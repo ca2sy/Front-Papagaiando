@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import HeaderPerfil from "../../components/HeaderPerfil.jsx";
 import SenhaModal from "../../components/SenhaModal.jsx";
 import BotaoFala from "../../components/BotaoFala.jsx";
+import TutorialGuiado from "../../components/TutorialGuiado";
+import { useAudioPlayback } from "../../hooks/useAudioPlayback";
 import { API_BASE_URL, getApiError } from "../../services/api";
 
 import { aviso } from "../../components/Aviso";
@@ -25,6 +27,54 @@ import {
   AcaoRestaurar,
 } from "../../components/ModoEdicao";
 
+const PASSOS_TUTORIAL = [
+  {
+    alvo: "primeiro-botao",
+    titulo: "Botões de comunicação",
+    descricao:
+      "Basta tocar uma vez na imagem para ouvir a mensagem. O botão mostra quando o áudio está carregando ou tocando; enquanto isso, os outros ficam bloqueados para evitar sobreposição.",
+  },
+  {
+    alvo: "favorito",
+    titulo: "Adicionar aos favoritos",
+    descricao:
+      "Toque no coração para guardar o botão na área de favoritos da tela de categorias.",
+  },
+  {
+    alvo: "novo-botao",
+    titulo: "Criar um botão",
+    descricao:
+      "Use esta opção para adicionar uma mensagem com nome, imagem e áudio gravado ou enviado do dispositivo.",
+  },
+  {
+    alvo: "menu-modo-edicao",
+    abrirMenu: true,
+    titulo: "Menu de ações",
+    descricao:
+      "O menu reúne as ações do perfil. Escolha Editar botões para ativar o modo de edição; depois toque no botão que deseja alterar ou excluir.",
+  },
+  {
+    alvo: "menu-criar-botao",
+    abrirMenu: true,
+    titulo: "Criar botão pelo menu",
+    descricao:
+      "Esta opção abre o formulário para criar uma mensagem com imagem e áudio. Você também pode usar o botão Novo botão nesta tela.",
+  },
+  {
+    alvo: "menu-editar-perfil",
+    abrirMenu: true,
+    titulo: "Editar perfil",
+    descricao:
+      "Esta opção leva ao formulário de edição do perfil, com campos de nome, imagem, prévia, salvar e cancelar.",
+  },
+  {
+    alvo: "tutorial",
+    titulo: "Rever este guia",
+    descricao:
+      "Você pode abrir este tutorial novamente a qualquer momento por este botão.",
+  },
+];
+
 export default function BotoesPage() {
   const { perfilId, categoriaId } = useParams();
   useEffect(() => {
@@ -35,6 +85,7 @@ export default function BotoesPage() {
 
   // Mostra na hora o que já estava salvo e atualiza em segundo plano
   const [botoes, setBotoes] = useState(() => lerCache(chaveBotoes) || []);
+  const audioPlayback = useAudioPlayback(botoes);
   const [loading, setLoading] = useState(() => !lerCache(chaveBotoes));
   const [perfil, setPerfil] = useState(() => lerCache(chavePerfil));
   const [categoria, setCategoria] = useState(
@@ -266,15 +317,7 @@ export default function BotoesPage() {
       return;
     }
 
-    if (botao.urlAudio) {
-      const audio = new Audio(botao.urlAudio);
-
-      audio.play().catch((error) => {
-        console.error("Erro ao reproduzir áudio:", error);
-
-        aviso("Não foi possível reproduzir o áudio", "erro");
-      });
-    }
+    audioPlayback.tocar(botao);
   };
 
   const handleVoltar = () => {
@@ -291,6 +334,13 @@ export default function BotoesPage() {
         perfil={perfil}
         onMenuClick={handleMenuClick}
         itemEdicao="Editar botões"
+        tutorial={
+          <TutorialGuiado
+            perfilId={perfilId}
+            contexto="botoes"
+            passos={PASSOS_TUTORIAL}
+          />
+        }
       />
 
       <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
@@ -306,6 +356,7 @@ export default function BotoesPage() {
           <button
             type="button"
             onClick={() => handleMenuClick("criar-botao")}
+            data-tour="novo-botao"
             className="inline-flex items-center gap-2 rounded-xl bg-[#365FB3] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1F3F80]"
           >
             <FiPlus size={18} aria-hidden="true" />
@@ -336,7 +387,7 @@ export default function BotoesPage() {
 
         {botoes.length > 0 ? (
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:gap-x-7 lg:gap-y-10">
-            {botoes.map((botao) => (
+            {botoes.map((botao, index) => (
               <div key={botao.id} className="relative min-w-0">
                 <BotaoFala
                   botao={botao}
@@ -344,6 +395,11 @@ export default function BotoesPage() {
                   onClick={handleBotaoClick}
                   categoriaId={categoriaId}
                   modoEdicao={editando}
+                  reproduzindo={audioPlayback.reproduzindoId === botao.id}
+                  carregandoAudio={audioPlayback.carregandoId === botao.id}
+                  audioOcupado={audioPlayback.audioOcupado}
+                  dataTour={index === 0 ? "primeiro-botao" : undefined}
+                  dataTourFavorito={index === 0 ? "favorito" : undefined}
                 />
 
                 {editando && botao.padrao && botao.personalizado && (

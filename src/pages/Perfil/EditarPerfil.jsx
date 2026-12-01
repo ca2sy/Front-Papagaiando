@@ -8,6 +8,30 @@ import { useVoltar } from "../../services/navegacao";
 
 import TelaCarregando, { Spinner } from "../../components/Carregando";
 import papagaiandoImg from "../../assets/papagaiando.jpg";
+import TutorialGuiado from "../../components/TutorialGuiado";
+
+const PASSOS_TUTORIAL = [
+  {
+    alvo: "editar-nome-perfil",
+    titulo: "Nome do perfil",
+    descricao: "Edite o nome que será exibido na lista de perfis e no cabeçalho.",
+  },
+  {
+    alvo: "editar-imagem-perfil",
+    titulo: "Imagem do perfil",
+    descricao: "Escolha uma das imagens disponíveis. A seleção aparece na prévia ao lado.",
+  },
+  {
+    alvo: "editar-previa-perfil",
+    titulo: "Prévia",
+    descricao: "Confira como o nome e a imagem do perfil vão aparecer antes de salvar.",
+  },
+  {
+    alvo: "editar-salvar-perfil",
+    titulo: "Salvar ou cancelar",
+    descricao: "Salve para aplicar as alterações. Cancelar volta sem guardar as mudanças.",
+  },
+];
 
 export default function EditarPerfil() {
   const [nome, setNome] = useState("");
@@ -142,13 +166,23 @@ export default function EditarPerfil() {
             <span className="text-xl font-bold">Papagaiando</span>
           </div>
 
-          <span className="text-sm font-medium">Área do responsável</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm font-medium sm:inline">
+              Área do responsável
+            </span>
+            <TutorialGuiado
+              perfilId={perfilId}
+              contexto="editar-perfil"
+              passos={PASSOS_TUTORIAL}
+            />
+          </div>
         </div>
       </header>
 
       <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
         <button
           type="button"
+          data-tour="editar-cancelar-perfil"
           onClick={voltar}
           className="mb-5 text-sm font-semibold text-[#365FB3] hover:underline"
         >
@@ -174,6 +208,7 @@ export default function EditarPerfil() {
 
               <input
                 id="nome-perfil"
+                data-tour="editar-nome-perfil"
                 type="text"
                 placeholder="Digite o nome do perfil"
                 value={nome}
@@ -189,7 +224,10 @@ export default function EditarPerfil() {
                 Escolha uma imagem de perfil
               </p>
 
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div
+                data-tour="editar-imagem-perfil"
+                className="grid grid-cols-2 gap-4 sm:grid-cols-4"
+              >
                 {imagensPapagaiando.map((img) => (
                   <button
                     key={img.nome}
@@ -217,6 +255,7 @@ export default function EditarPerfil() {
             <div className="mt-auto flex flex-wrap gap-3 pt-10">
               <button
                 type="submit"
+                data-tour="editar-salvar-perfil"
                 disabled={loading}
                 className="flex min-w-[170px] items-center justify-center gap-2 rounded-xl bg-[#365FB3] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F80] disabled:opacity-60"
               >
@@ -235,7 +274,10 @@ export default function EditarPerfil() {
             </div>
           </section>
 
-          <aside className="flex flex-col rounded-3xl bg-[#CFE5F5] p-6 sm:p-8">
+          <aside
+            data-tour="editar-previa-perfil"
+            className="flex flex-col rounded-3xl bg-[#CFE5F5] p-6 sm:p-8"
+          >
             <h2 className="text-xl font-bold text-[#1F3F80]">Prévia</h2>
 
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8">

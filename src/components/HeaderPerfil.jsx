@@ -22,7 +22,12 @@ const itensMenu = [
 ];
 
 // itemEdicao: texto do item "modo edição" desta tela (ex.: "Editar categorias").
-export default function HeaderPerfil({ perfil, onMenuClick, itemEdicao }) {
+export default function HeaderPerfil({
+  perfil,
+  onMenuClick,
+  itemEdicao,
+  tutorial,
+}) {
   const [menuAberto, setMenuAberto] = useState(false);
   const [pedindoSenha, setPedindoSenha] = useState(false);
   const navigate = useNavigate();
@@ -76,22 +81,26 @@ export default function HeaderPerfil({ perfil, onMenuClick, itemEdicao }) {
           </span>
         </div>
 
-        <button
-          onClick={() => setMenuAberto(true)}
-          aria-label="Abrir menu"
-          aria-expanded={menuAberto}
-          className="flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-3 text-[#004687] shadow hover:bg-[#b3daff] transition"
-        >
-          {perfil?.urlFoto && (
-            <img
-              src={perfil.urlFoto}
-              alt=""
-              className="w-8 h-8 rounded-full object-cover"
-            />
-          )}
-          <FiMenu size={22} aria-hidden="true" />
-          <span className="hidden sm:inline font-semibold">Menu</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {tutorial}
+          <button
+            onClick={() => setMenuAberto(true)}
+            aria-label="Abrir menu"
+            aria-expanded={menuAberto}
+            data-tour="menu-perfil"
+            className="flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-3 text-[#004687] shadow hover:bg-[#b3daff] transition"
+          >
+            {perfil?.urlFoto && (
+              <img
+                src={perfil.urlFoto}
+                alt=""
+                className="w-8 h-8 rounded-full object-cover"
+              />
+            )}
+            <FiMenu size={22} aria-hidden="true" />
+            <span className="hidden sm:inline font-semibold">Menu</span>
+          </button>
+        </div>
       </div>
 
       {/* Menu lateral (abre pela direita) */}
@@ -139,6 +148,7 @@ export default function HeaderPerfil({ perfil, onMenuClick, itemEdicao }) {
             <button
               key={item.acao}
               onClick={() => handleMenuClick(item.acao)}
+              data-tour={`menu-${item.acao}`}
               tabIndex={menuAberto ? 0 : -1}
               className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left font-semibold text-[#004687] hover:bg-[#b3daff]/50 transition"
             >

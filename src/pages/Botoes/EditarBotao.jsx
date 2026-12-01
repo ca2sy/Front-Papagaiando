@@ -9,6 +9,35 @@ import { enviarImagem, enviarAudio } from "../../services/supabase";
 import CampoAudio from "../../components/CampoAudio";
 import { atualizarFavorito } from "../../services/favoritos";
 import papagaiandoImg from "../../assets/papagaiando.jpg";
+import TutorialGuiado from "../../components/TutorialGuiado";
+
+const PASSOS_TUTORIAL = [
+  {
+    alvo: "editar-nome-botao",
+    titulo: "Nome do botão",
+    descricao: "Altere a palavra ou frase que identifica esta mensagem.",
+  },
+  {
+    alvo: "editar-imagem-botao",
+    titulo: "Imagem do botão",
+    descricao: "Troque a imagem que representa visualmente a mensagem.",
+  },
+  {
+    alvo: "editar-audio-botao",
+    titulo: "Áudio do botão",
+    descricao: "Grave uma nova mensagem, envie um arquivo ou mantenha o áudio atual.",
+  },
+  {
+    alvo: "editar-previa-botao",
+    titulo: "Prévia",
+    descricao: "Confira a imagem e o nome que vão aparecer no botão.",
+  },
+  {
+    alvo: "editar-salvar-botao",
+    titulo: "Salvar ou cancelar",
+    descricao: "Salve para aplicar as alterações ou cancele para voltar sem guardá-las.",
+  },
+];
 
 export default function EditarBotao() {
   const { perfilId, categoriaId, botaoId } = useParams();
@@ -162,7 +191,16 @@ export default function EditarBotao() {
             />
             <span className="text-xl font-bold">Papagaiando</span>
           </div>
-          <span className="text-sm font-medium">Área do responsável</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm font-medium sm:inline">
+              Área do responsável
+            </span>
+            <TutorialGuiado
+              perfilId={perfilId}
+              contexto="editar-botao"
+              passos={PASSOS_TUTORIAL}
+            />
+          </div>
         </div>
       </header>
 
@@ -195,6 +233,7 @@ export default function EditarBotao() {
 
               <input
                 id="nome-botao"
+                data-tour="editar-nome-botao"
                 type="text"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
@@ -204,7 +243,7 @@ export default function EditarBotao() {
               />
             </div>
 
-            <div className="mt-7">
+            <div className="mt-7" data-tour="editar-imagem-botao">
               <CampoImagem
                 rotulo="Imagem do botão"
                 url={urlImagem}
@@ -217,7 +256,7 @@ export default function EditarBotao() {
               />
             </div>
 
-            <div className="mt-7">
+            <div className="mt-7" data-tour="editar-audio-botao">
               <CampoAudio
                 rotulo="Áudio do botão"
                 url={urlAudio}
@@ -241,6 +280,7 @@ export default function EditarBotao() {
             <div className="mt-10 flex flex-wrap gap-3">
               <button
                 type="submit"
+                data-tour="editar-salvar-botao"
                 disabled={salvando}
                 className="flex min-w-[170px] items-center justify-center gap-2 rounded-xl bg-[#365FB3] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F80] disabled:opacity-60"
               >
@@ -250,6 +290,7 @@ export default function EditarBotao() {
 
               <button
                 type="button"
+                data-tour="editar-cancelar-botao"
                 onClick={voltar}
                 disabled={salvando}
                 className="rounded-xl border border-[#A8BED6] bg-white px-6 py-3 font-semibold text-[#365FB3] transition hover:bg-[#F8F5F3] disabled:opacity-60"
@@ -259,7 +300,10 @@ export default function EditarBotao() {
             </div>
           </section>
 
-          <aside className="h-fit rounded-3xl bg-[#CFE5F5] p-6 sm:p-8">
+          <aside
+            data-tour="editar-previa-botao"
+            className="h-fit rounded-3xl bg-[#CFE5F5] p-6 sm:p-8"
+          >
             <h2 className="text-xl font-bold text-[#1F3F80]">Prévia</h2>
 
             <div className="flex flex-col items-center gap-4 pb-2 pt-6">

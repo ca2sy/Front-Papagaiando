@@ -11,6 +11,8 @@ import TelaCarregando from "../../components/Carregando";
 import ConfirmModal from "../../components/ConfirmModal";
 import { confirmar } from "../../components/confirmar";
 import { useModoEdicao } from "../../services/navegacao";
+import { useAudioPlayback } from "../../hooks/useAudioPlayback";
+import TutorialGuiado from "../../components/TutorialGuiado";
 import {
   lerFavoritos,
   ouvirFavoritos,
@@ -23,6 +25,68 @@ import {
   AcaoRestaurar,
 } from "../../components/ModoEdicao";
 
+const PASSOS_TUTORIAL = [
+  {
+    alvo: "menu-criar-categoria",
+    abrirMenu: true,
+    titulo: "Criar categoria pelo menu",
+    descricao:
+      "O menu abriu para mostrar as ações do perfil. Escolha Criar categoria para organizar os botões por assunto.",
+  },
+  {
+    alvo: "menu-criar-botao",
+    abrirMenu: true,
+    titulo: "Criar botão também por aqui",
+    descricao:
+      "Você não precisa abrir uma categoria primeiro: escolha Criar botão neste menu e selecione a categoria no formulário.",
+  },
+  {
+    alvo: "menu-modo-edicao",
+    abrirMenu: true,
+    titulo: "Editar categorias",
+    descricao:
+      "Esta opção ativa o modo de edição. Depois, toque em uma categoria para alterar nome e imagem ou use as ações de excluir/restaurar.",
+  },
+  {
+    alvo: "menu-editar-perfil",
+    abrirMenu: true,
+    titulo: "Editar perfil",
+    descricao:
+      "Altere o nome ou a imagem do perfil. A tela de edição mostra uma prévia e tem opções para salvar ou cancelar.",
+  },
+  {
+    alvo: "menu-sair",
+    abrirMenu: true,
+    titulo: "Trocar de perfil",
+    descricao:
+      "Volta à lista de perfis para escolher outra pessoa. A opção Sair da conta fica no rodapé do menu.",
+  },
+  {
+    alvo: "favoritos",
+    titulo: "Botões favoritos",
+    descricao:
+      "Os botões marcados com o coração aparecem aqui para acesso rápido. Toque em um deles para reproduzir o áudio.",
+  },
+  {
+    alvo: "categorias",
+    titulo: "Categorias",
+    descricao:
+      "As categorias organizam os assuntos de comunicação. Abra uma categoria para ver os botões disponíveis.",
+  },
+  {
+    alvo: "primeira-categoria",
+    titulo: "Abrir uma categoria",
+    descricao:
+      "Toque em uma categoria para abrir os botões dela. Para ouvir uma mensagem, basta tocar uma vez no botão; o áudio começa automaticamente.",
+  },
+  {
+    alvo: "tutorial",
+    titulo: "Rever este guia",
+    descricao:
+      "Use este botão para rever o guia. Os tutoriais também aparecem na primeira visita às telas principais de cada perfil.",
+  },
+];
+
 export default function CategoriasPage() {
   const { perfilId } = useParams();
   const chaveCategorias = `categorias:${perfilId}`;
@@ -33,6 +97,7 @@ export default function CategoriasPage() {
     () => lerCache(chaveCategorias) || [],
   );
   const [favoritos, setFavoritos] = useState(() => lerFavoritos(perfilId));
+  const audioPlayback = useAudioPlayback(favoritos);
   const [loading, setLoading] = useState(() => !lerCache(chaveCategorias));
   const [perfil, setPerfil] = useState(() => lerCache(chavePerfil));
   const [showSenhaModal, setShowSenhaModal] = useState(false);
@@ -214,16 +279,6 @@ export default function CategoriasPage() {
     }
   };
 
-  const reproduzirFavorito = (botao) => {
-    if (!botao.urlAudio) return;
-
-    const audio = new Audio(botao.urlAudio);
-
-    audio.play().catch(() => {
-      aviso("Não foi possível reproduzir o áudio.", "erro");
-    });
-  };
-
   const handleCategoriaClick = (categoria) => {
     if (editando) {
       navigate(`/perfil/${perfilId}/categoria/${categoria.id}/editar`);
@@ -291,6 +346,13 @@ export default function CategoriasPage() {
         perfil={perfil}
         onMenuClick={handleMenuClick}
         itemEdicao="Editar categorias"
+        tutorial={
+          <TutorialGuiado
+            perfilId={perfilId}
+            contexto="categorias"
+            passos={PASSOS_TUTORIAL}
+          />
+        }
       />
 
       <main className="mx-auto w-full px-5 pb-16 pt-8 font-['Poppins'] sm:px-8 sm:pt-10">
@@ -316,6 +378,7 @@ export default function CategoriasPage() {
         {!editando && favoritos.length > 0 && (
           <section
             aria-labelledby="titulo-favoritos"
+            data-tour="favoritos"
             className="mb-10 rounded-3xl bg-[#CFE5F5] p-5 sm:p-6"
           >
             <h2
@@ -348,7 +411,10 @@ export default function CategoriasPage() {
                     <BotaoFala
                       botao={botao}
                       perfilId={perfilId}
-                      onClick={reproduzirFavorito}
+                      onClick={audioPlayback.tocar}
+                      reproduzindo={audioPlayback.reproduzindoId === botao.id}
+                      carregandoAudio={audioPlayback.carregandoId === botao.id}
+                      audioOcupado={audioPlayback.audioOcupado}
                     />
                   </div>
                 ))}
@@ -370,6 +436,7 @@ export default function CategoriasPage() {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <h2
               id="titulo-categorias"
+              data-tour="categorias"
               className="text-2xl font-bold text-[#1F3F80]"
             >
               Categorias
@@ -404,12 +471,13 @@ export default function CategoriasPage() {
 
           {categorias.length > 0 ? (
             <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-7">
-              {categoriasVisiveis.map((categoria) => (
+              {categoriasVisiveis.map((categoria, index) => (
                 <div key={categoria.id} className="relative">
                   <CategoriaCard
                     categoria={categoria}
                     onClick={handleCategoriaClick}
                     editando={editando}
+                    dataTour={index === 0 ? "primeira-categoria" : undefined}
                   />
 
                   {editando && categoria.padrao && categoria.personalizado && (
@@ -471,11 +539,12 @@ export default function CategoriasPage() {
   );
 }
 
-function CategoriaCard({ categoria, onClick, editando }) {
+function CategoriaCard({ categoria, onClick, editando, dataTour }) {
   return (
     <button
       type="button"
       onClick={() => onClick(categoria)}
+      data-tour={dataTour}
       aria-label={
         editando ? `Editar categoria ${categoria.nome}` : categoria.nome
       }

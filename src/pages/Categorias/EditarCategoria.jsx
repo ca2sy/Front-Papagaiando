@@ -7,6 +7,30 @@ import { useVoltar } from "../../services/navegacao";
 import CampoImagem from "../../components/CampoImagem";
 import { enviarImagem } from "../../services/supabase";
 import papagaiandoImg from "../../assets/papagaiando.jpg";
+import TutorialGuiado from "../../components/TutorialGuiado";
+
+const PASSOS_TUTORIAL = [
+  {
+    alvo: "editar-nome-categoria",
+    titulo: "Nome da categoria",
+    descricao: "Altere o nome usado para organizar os botões, por exemplo Animais ou Rotina.",
+  },
+  {
+    alvo: "editar-imagem-categoria",
+    titulo: "Imagem da categoria",
+    descricao: "Troque a imagem se quiser. Você pode selecionar um arquivo ou usar uma URL.",
+  },
+  {
+    alvo: "editar-previa-categoria",
+    titulo: "Prévia",
+    descricao: "Confira como o nome e a imagem ficarão depois de salvar.",
+  },
+  {
+    alvo: "editar-salvar-categoria",
+    titulo: "Salvar ou cancelar",
+    descricao: "Salve para aplicar a alteração ou cancele para voltar sem guardar as mudanças.",
+  },
+];
 
 export default function EditarCategoria() {
   const { perfilId, categoriaId } = useParams();
@@ -153,7 +177,16 @@ export default function EditarCategoria() {
             <span className="text-xl font-bold">Papagaiando</span>
           </div>
 
-          <span className="text-sm font-medium">Área do responsável</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm font-medium sm:inline">
+              Área do responsável
+            </span>
+            <TutorialGuiado
+              perfilId={perfilId}
+              contexto="editar-categoria"
+              passos={PASSOS_TUTORIAL}
+            />
+          </div>
         </div>
       </header>
 
@@ -186,6 +219,7 @@ export default function EditarCategoria() {
 
               <input
                 id="nome"
+                data-tour="editar-nome-categoria"
                 type="text"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
@@ -195,7 +229,7 @@ export default function EditarCategoria() {
               />
             </div>
 
-            <div className="mt-7">
+            <div className="mt-7" data-tour="editar-imagem-categoria">
               <CampoImagem
                 rotulo="Imagem da categoria"
                 url={urlImagem}
@@ -220,6 +254,7 @@ export default function EditarCategoria() {
             <div className="mt-auto flex flex-wrap gap-3 pt-10">
               <button
                 type="submit"
+                data-tour="editar-salvar-categoria"
                 disabled={salvando}
                 className="flex min-w-[170px] items-center justify-center gap-2 rounded-xl bg-[#365FB3] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F80] disabled:opacity-60"
               >
@@ -229,6 +264,7 @@ export default function EditarCategoria() {
 
               <button
                 type="button"
+                data-tour="editar-cancelar-categoria"
                 onClick={voltar}
                 disabled={salvando}
                 className="rounded-xl border border-[#A8BED6] bg-white px-6 py-3 font-semibold text-[#365FB3] transition hover:bg-[#F8F5F3] disabled:opacity-60"
@@ -238,7 +274,10 @@ export default function EditarCategoria() {
             </div>
           </section>
 
-          <aside className="flex flex-col rounded-3xl bg-[#CFE5F5] p-6 sm:p-8">
+          <aside
+            data-tour="editar-previa-categoria"
+            className="flex flex-col rounded-3xl bg-[#CFE5F5] p-6 sm:p-8"
+          >
             <h2 className="text-xl font-bold text-[#1F3F80]">Prévia</h2>
 
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8">
