@@ -125,8 +125,6 @@ export default function EditarPerfil() {
     setLoading(false);
   };
 
-  const handleVoltar = voltar;
-
   if (carregando) {
     return <TelaCarregando texto="Carregando perfil..." />;
   }

@@ -152,13 +152,6 @@ export default function MeusPerfis() {
     }
   };
 
-  let subtitulo = "Escolha um perfil para começar.";
-  if (gerenciando) {
-    subtitulo = "Toque em um perfil para editar ou na lixeira para excluir.";
-  } else if (perfis.length === 0) {
-    subtitulo = "Crie o primeiro perfil para começar.";
-  }
-
   return (
     <div className="min-h-screen bg-[#f8f5f3] font-['Poppins'] text-[#1f3f80]">
       {/* Cabeçalho */}
