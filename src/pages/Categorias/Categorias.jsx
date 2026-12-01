@@ -293,7 +293,7 @@ export default function CategoriasPage() {
         itemEdicao="Editar categorias"
       />
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-16 pt-8 font-['Poppins'] sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full px-5 pb-16 pt-8 font-['Poppins'] sm:px-8 sm:pt-10">
         <button
           type="button"
           onClick={() => navigate("/meus-perfis")}

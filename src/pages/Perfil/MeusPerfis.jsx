@@ -156,7 +156,7 @@ export default function MeusPerfis() {
     <div className="min-h-screen bg-[#f8f5f3] font-['Poppins'] text-[#1f3f80]">
       {/* Cabeçalho */}
       <header className="bg-[#365FB3] shadow-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <div className="mx-auto flex items-center justify-between px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
             <img
               src={papagaiandoImg}
@@ -188,7 +188,7 @@ export default function MeusPerfis() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-6xl flex-col px-5 pb-8 pt-8 sm:px-8">
+      <main className="mx-auto flex min-h-[calc(100dvh-64px)] w-full flex-col px-5 pb-8 pt-8 sm:px-8">
         {/* Voltar para a conta */}
         <button
           type="button"
