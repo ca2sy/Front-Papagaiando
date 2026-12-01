@@ -52,3 +52,13 @@ O projeto também usa o Supabase Storage para imagens e áudios. A conexão est�
 ## Tecnologias
 
 React 19, Vite 7, React Router, Tailwind CSS 4, Supabase e Axios.
+
+## Testes
+
+```bash
+npm run lint   # eslint
+npm test       # vitest + testing-library
+npm run build  # confere se o build de produção fecha sem erro
+```
+
+Os testes ficam ao lado do que testam (`Componente.test.jsx`, `servico.test.js`). O workflow `.github/workflows/ci.yml` roda os três passos acima a cada push/PR na `main` - dá pra acompanhar na aba **Actions** do repositório.

@@ -143,7 +143,7 @@ export default function EditarCategoria() {
   return (
     <div className="min-h-screen bg-[#F8F5F3]">
       <header className="bg-[#365FB3] text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
+        <div className="mx-auto flex items-center justify-between px-5 py-3 sm:px-8">
           <div className="flex items-center gap-3">
             <img
               src={papagaiandoImg}
@@ -157,7 +157,7 @@ export default function EditarCategoria() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
         <button
           type="button"
           onClick={voltar}

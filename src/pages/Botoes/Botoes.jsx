@@ -293,7 +293,7 @@ export default function BotoesPage() {
         itemEdicao="Editar botões"
       />
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
