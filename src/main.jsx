@@ -4,6 +4,8 @@ import "./index.css";
 
 import Login from "./pages/Login/Login";
 import Cadastro from "./pages/Login/Cadastro";
+import EsqueciSenha from "./pages/Login/EsqueciSenha";
+import RedefinirSenha from "./pages/Login/RedefinirSenha";
 import MeusPerfis from "./pages/Perfil/MeusPerfis";
 import CriarPerfil from "./pages/Perfil/CriarPerfil";
 import CategoriasPage from "./pages/Categorias/Categorias";
@@ -31,6 +33,8 @@ createRoot(document.getElementById("root")).render(
         <Route element={<TelaAcesso />}>
           <Route path="/" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
+          <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+          <Route path="/redefinir-senha" element={<RedefinirSenha />} />
         </Route>
 
         <Route element={<RotaProtegida />}>

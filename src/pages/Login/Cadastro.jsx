@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import { Spinner } from "../../components/Carregando";
+import CampoSenha from "../../components/CampoSenha";
 import {
   classeRotulo,
   classeCampo,
@@ -129,21 +130,16 @@ export default function Cadastro() {
         </div>
 
         <div>
-          <label htmlFor="cad-senha" className={classeRotulo}>
-            Senha
-          </label>
-          <input
+          <CampoSenha
             id="cad-senha"
-            type="password"
+            label="Senha"
             name="senha"
             value={form.senha}
             onChange={handleChange}
             autoComplete="new-password"
             minLength={8}
-            aria-describedby="cad-senha-dica"
-            className={classeCampo}
+            ariaDescribedby="cad-senha-dica"
             placeholder="Crie uma senha"
-            required
           />
           <p id="cad-senha-dica" className="mt-1 text-xs text-[#1f3f80]/60">
             Mínimo de 8 caracteres

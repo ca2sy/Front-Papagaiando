@@ -4,6 +4,7 @@ import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import { limparCache } from "../../services/cache";
 import { Spinner } from "../../components/Carregando";
+import CampoSenha from "../../components/CampoSenha";
 import {
   classeRotulo,
   classeCampo,
@@ -83,22 +84,15 @@ export default function Login() {
           />
         </div>
 
-        <div>
-          <label htmlFor="login-senha" className={classeRotulo}>
-            Senha
-          </label>
-          <input
-            id="login-senha"
-            type="password"
-            name="senha"
-            value={form.senha}
-            onChange={handleChange}
-            autoComplete="current-password"
-            className={classeCampo}
-            placeholder="Sua senha"
-            required
-          />
-        </div>
+        <CampoSenha
+          id="login-senha"
+          label="Senha"
+          name="senha"
+          value={form.senha}
+          onChange={handleChange}
+          autoComplete="current-password"
+          placeholder="Sua senha"
+        />
 
         <button
           type="submit"
@@ -109,6 +103,12 @@ export default function Login() {
           <span>{enviando ? "Entrando..." : "Entrar"}</span>
         </button>
       </form>
+
+      <p className="mt-4 text-center">
+        <Link to="/esqueci-senha" className={classeLink}>
+          Esqueceu a senha?
+        </Link>
+      </p>
 
       <p className="mt-6 text-center text-[#1f3f80]/80">
         Ainda não tem uma conta?{" "}
