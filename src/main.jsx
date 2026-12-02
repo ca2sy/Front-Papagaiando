@@ -13,6 +13,8 @@ import CriarCategoria from "./pages/Categorias/CriarCategoria";
 import CriarBotao from "./pages/Botoes/CriarBotao";
 import EditarCategoria from "./pages/Categorias/EditarCategoria";
 import EditarBotao from "./pages/Botoes/EditarBotao";
+import CategoriasOcultas from "./pages/Categorias/CategoriasOcultas";
+import BotoesOcultos from "./pages/Botoes/BotoesOcultos";
 import MinhaConta from "./pages/Perfil/MinhaConta";
 import RotaProtegida from "./components/RotaProtegida";
 import AvisoContainer from "./components/AvisoContainer";
@@ -41,6 +43,14 @@ createRoot(document.getElementById("root")).render(
           <Route
             path="/perfil/:perfilId/categoria/:categoriaId"
             element={<BotoesPage />}
+          />
+          <Route
+            path="/perfil/:perfilId/categorias/ocultas"
+            element={<CategoriasOcultas />}
+          />
+          <Route
+            path="/perfil/:perfilId/categoria/:categoriaId/botoes-ocultos"
+            element={<BotoesOcultos />}
           />
           <Route path="/editar-perfil/:perfilId" element={<EditarPerfil />} />
           <Route

@@ -1,4 +1,4 @@
-import { FiCheck, FiEdit2, FiRotateCcw, FiTrash2 } from "react-icons/fi";
+import { FiCheck, FiEdit2, FiEyeOff, FiRotateCcw, FiTrash2 } from "react-icons/fi";
 
 // Faixa que aparece no topo quando a tela está em modo edição.
 export function BarraEdicao({ texto, onConcluir }) {
@@ -64,6 +64,21 @@ export function AcaoRestaurar({ nome, onClick }) {
       className={`${classeAcao} -left-2 bg-[#2f7fd1] hover:bg-[#004687] focus-visible:ring-[#b3daff]`}
     >
       <FiRotateCcw size={18} aria-hidden="true" />
+    </button>
+  );
+}
+
+// Oculta um item padrão só deste perfil.
+export function AcaoOcultar({ nome, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Ocultar ${nome} deste perfil`}
+      title="Ocultar deste perfil"
+      className={`${classeAcao} -right-2 bg-slate-600 hover:bg-slate-700 focus-visible:ring-slate-300`}
+    >
+      <FiEyeOff size={18} aria-hidden="true" />
     </button>
   );
 }
