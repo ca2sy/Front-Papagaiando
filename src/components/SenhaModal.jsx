@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FiLock } from "react-icons/fi";
 import { API_BASE_URL, getApiError } from "../services/api";
+import {
+  obterPreferenciaSenhaResponsavel,
+  salvarPreferenciaSenhaResponsavel,
+} from "../services/auth";
 import { Spinner } from "./Carregando";
 
 export default function SenhaModal({
@@ -13,6 +17,95 @@ export default function SenhaModal({
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState("");
+  const [erroPreferencia, setErroPreferencia] = useState("");
+  const [carregandoPreferencia, setCarregandoPreferencia] = useState(false);
+  const [preferencia, setPreferencia] = useState(
+    obterPreferenciaSenhaResponsavel,
+  );
+  const bypassExecutado = useRef(false);
+  const preferenciaAtual = obterPreferenciaSenhaResponsavel() ?? preferencia;
+
+  useEffect(() => {
+    if (!isOpen) {
+      bypassExecutado.current = false;
+      setCarregandoPreferencia(false);
+      return undefined;
+    }
+
+    const preferenciaSalva = obterPreferenciaSenhaResponsavel();
+    if (preferenciaSalva !== null) {
+      setPreferencia(preferenciaSalva);
+      setErroPreferencia("");
+      setCarregandoPreferencia(false);
+      return undefined;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setPreferencia(true);
+      setErroPreferencia(
+        "Não foi possível carregar sua preferência. Esta ação continuará protegida por senha.",
+      );
+      return undefined;
+    }
+
+    let cancelado = false;
+    setCarregandoPreferencia(true);
+    setErroPreferencia("");
+
+    fetch(`${API_BASE_URL}/usuarios/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(
+            await getApiError(
+              response,
+              "Não foi possível carregar sua preferência de senha.",
+            ),
+          );
+        }
+        return response.json();
+      })
+      .then((dados) => {
+        if (typeof dados.senhaResponsavelObrigatoria !== "boolean") {
+          throw new Error(
+            "A API não retornou a preferência de senha do responsável.",
+          );
+        }
+        if (cancelado) return;
+        salvarPreferenciaSenhaResponsavel(
+          dados.senhaResponsavelObrigatoria,
+        );
+        setPreferencia(dados.senhaResponsavelObrigatoria);
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar preferência de senha:", error);
+        if (cancelado) return;
+        setPreferencia(true);
+        setErroPreferencia(
+          "Não foi possível carregar sua preferência. Esta ação continuará protegida por senha.",
+        );
+      })
+      .finally(() => {
+        if (!cancelado) setCarregandoPreferencia(false);
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      bypassExecutado.current = false;
+      return;
+    }
+    if (preferenciaAtual === false && !bypassExecutado.current) {
+      bypassExecutado.current = true;
+      onConfirm();
+    }
+  }, [isOpen, onConfirm, preferenciaAtual]);
 
   const handleConfirmar = async () => {
     if (!senha.trim()) {
@@ -82,7 +175,7 @@ export default function SenhaModal({
     return () => window.removeEventListener("keydown", aoTeclar);
   });
 
-  if (!isOpen) return null;
+  if (!isOpen || preferenciaAtual === false) return null;
 
   return (
     <div
@@ -109,6 +202,22 @@ export default function SenhaModal({
         </h3>
         <p className="text-gray-600 mb-5">{mensagem}</p>
 
+        {erroPreferencia && (
+          <p
+            role="alert"
+            className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800"
+          >
+            {erroPreferencia}
+          </p>
+        )}
+
+        {carregandoPreferencia && (
+          <p className="mb-4 flex items-center justify-center gap-2 text-sm text-gray-600">
+            <Spinner tamanho={16} />
+            Carregando preferência de segurança...
+          </p>
+        )}
+
         <input
           type="password"
           value={senha}
@@ -123,7 +232,7 @@ export default function SenhaModal({
           placeholder="Digite sua senha"
           aria-label="Senha"
           aria-invalid={!!erro}
-          disabled={loading}
+          disabled={loading || carregandoPreferencia}
         />
 
         <p role="alert" className="min-h-6 mt-2 mb-3 text-sm text-red-600">
@@ -135,17 +244,23 @@ export default function SenhaModal({
             type="button"
             onClick={handleClose}
             className="flex-1 rounded-lg border-2 border-[#004687] px-4 py-3 font-semibold text-[#004687] hover:bg-blue-50 disabled:opacity-50"
-            disabled={loading}
+            disabled={loading || carregandoPreferencia}
           >
             Cancelar
           </button>
           <button
             type="submit"
             className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#004687] px-4 py-3 font-semibold text-white hover:bg-[#003366] disabled:opacity-70"
-            disabled={loading}
+            disabled={loading || carregandoPreferencia}
           >
-            {loading && <Spinner tamanho={18} />}
-            <span>{loading ? "Verificando..." : "Continuar"}</span>
+            {(loading || carregandoPreferencia) && <Spinner tamanho={18} />}
+            <span>
+              {carregandoPreferencia
+                ? "Carregando..."
+                : loading
+                  ? "Verificando..."
+                  : "Continuar"}
+            </span>
           </button>
         </div>
       </form>

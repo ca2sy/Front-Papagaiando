@@ -16,9 +16,12 @@ describe("<MeusPerfis />", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url) => {
-        const dados = String(url).includes("/auth/verificar-senha")
+        const urlTexto = String(url);
+        const dados = urlTexto.includes("/auth/verificar-senha")
           ? { valido: true }
-          : [{ id: "perfil-1", nome: "Ana" }];
+          : urlTexto.includes("/usuarios/me")
+            ? { senhaResponsavelObrigatoria: true }
+            : [{ id: "perfil-1", nome: "Ana" }];
         return Promise.resolve({ ok: true, json: async () => dados });
       }),
     );
