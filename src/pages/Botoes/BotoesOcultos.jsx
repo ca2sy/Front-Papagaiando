@@ -83,7 +83,9 @@ export default function BotoesOcultos() {
   };
 
   if (loading) {
-    return <TelaCarregando texto="Carregando botões ocultos..." />;
+    return (
+      <TelaCarregando texto="Carregando botões ocultos..." tipo="botoes" />
+    );
   }
 
   return (

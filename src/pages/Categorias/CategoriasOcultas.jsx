@@ -82,7 +82,12 @@ export default function CategoriasOcultas() {
   };
 
   if (loading) {
-    return <TelaCarregando texto="Carregando categorias ocultas..." />;
+    return (
+      <TelaCarregando
+        texto="Carregando categorias ocultas..."
+        tipo="categorias"
+      />
+    );
   }
 
   return (

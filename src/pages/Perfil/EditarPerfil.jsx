@@ -150,7 +150,7 @@ export default function EditarPerfil() {
   };
 
   if (carregando) {
-    return <TelaCarregando texto="Carregando perfil..." />;
+    return <TelaCarregando texto="Carregando perfil..." tipo="formulario" />;
   }
 
   return (

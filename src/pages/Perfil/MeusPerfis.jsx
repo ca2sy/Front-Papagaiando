@@ -134,7 +134,7 @@ export default function MeusPerfis() {
   };
 
   if (loading) {
-    return <TelaCarregando texto="Carregando perfis..." />;
+    return <TelaCarregando texto="Carregando perfis..." tipo="perfis" />;
   }
 
   const podeAdicionar = perfis.length < LIMITE_PERFIS;

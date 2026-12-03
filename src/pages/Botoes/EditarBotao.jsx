@@ -176,7 +176,7 @@ export default function EditarBotao() {
   };
 
   if (loading) {
-    return <TelaCarregando texto="Carregando botão..." />;
+    return <TelaCarregando texto="Carregando botão..." tipo="formulario" />;
   }
 
   return (

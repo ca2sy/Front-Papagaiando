@@ -132,7 +132,9 @@ export default function MinhaConta() {
     if (acao === "excluir") excluir();
   };
 
-  if (loading) return <TelaCarregando texto="Carregando conta..." />;
+  if (loading) {
+    return <TelaCarregando texto="Carregando conta..." tipo="formulario" />;
+  }
 
   return (
     <div className="min-h-screen bg-[#F8F5F3]">

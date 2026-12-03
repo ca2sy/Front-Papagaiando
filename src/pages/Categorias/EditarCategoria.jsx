@@ -161,7 +161,7 @@ export default function EditarCategoria() {
   };
 
   if (loading) {
-    return <TelaCarregando texto="Carregando categoria..." />;
+    return <TelaCarregando texto="Carregando categoria..." tipo="formulario" />;
   }
 
   return (

@@ -387,7 +387,7 @@ export default function CategoriasPage() {
   };
 
   if (loading) {
-    return <TelaCarregando texto="Carregando categorias..." />;
+    return <TelaCarregando texto="Carregando categorias..." tipo="categorias" />;
   }
 
   return (

@@ -365,7 +365,7 @@ export default function BotoesPage() {
   };
 
   if (loading) {
-    return <TelaCarregando texto="Carregando botões..." />;
+    return <TelaCarregando texto="Carregando botões..." tipo="botoes" />;
   }
 
   return (
