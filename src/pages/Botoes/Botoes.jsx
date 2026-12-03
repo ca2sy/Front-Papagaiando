@@ -9,7 +9,7 @@ import { API_BASE_URL, getApiError } from "../../services/api";
 
 import { aviso } from "../../components/Aviso";
 import TituloSecao from "../../components/TituloSecao";
-import { FiPlus } from "react-icons/fi";
+import { FiEyeOff, FiPlus } from "react-icons/fi";
 import { lerCache, salvarCache } from "../../services/cache";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import TelaCarregando from "../../components/Carregando";
@@ -26,6 +26,7 @@ import {
   BarraEdicao,
   AcaoExcluir,
   AcaoRestaurar,
+  AcaoOcultar,
 } from "../../components/ModoEdicao";
 
 const PASSOS_TUTORIAL = [
@@ -87,6 +88,7 @@ export default function BotoesPage() {
   const [botaoParaExcluir, setBotaoParaExcluir] = useState(null);
   const [excluindo, setExcluindo] = useState(false);
   const [erroExclusao, setErroExclusao] = useState("");
+  const [totalOcultos, setTotalOcultos] = useState(0);
 
   const navigate = useNavigate();
   const [editando, setEditando] = useModoEdicao();
@@ -105,7 +107,7 @@ export default function BotoesPage() {
 
     try {
       // Perfil, botões e categorias são buscados ao mesmo tempo
-      const [perfilResponse, botoesResponse, categoriasResponse] =
+      const [perfilResponse, botoesResponse, categoriasResponse, ocultosResponse] =
         await Promise.all([
           fetch(`${API_BASE_URL}/perfis/${perfilId}`, { headers }),
           fetch(
@@ -113,7 +115,15 @@ export default function BotoesPage() {
             { headers },
           ),
           fetch(`${API_BASE_URL}/categorias/perfil/${perfilId}`, { headers }),
+          fetch(
+            `${API_BASE_URL}/botoes/categoria/${categoriaId}/ocultos?perfilId=${encodeURIComponent(perfilId)}`,
+            { headers },
+          ),
         ]);
+
+      if (ocultosResponse.ok) {
+        setTotalOcultos((await ocultosResponse.json()).length);
+      }
 
       if (perfilResponse.ok) {
         const perfilData = await perfilResponse.json();
@@ -256,6 +266,46 @@ export default function BotoesPage() {
     }
   };
 
+  const ocultarBotao = async (botao) => {
+    const ok = await confirmar({
+      titulo: "Ocultar botão?",
+      mensagem: (
+        <>
+          O botão <strong>{botao.nome}</strong> deixará de aparecer neste
+          perfil. Ele não é apagado e pode ser mostrado novamente a qualquer
+          momento em "Itens ocultos".
+        </>
+      ),
+      textoConfirmar: "Ocultar",
+    });
+    if (!ok) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) return navigate("/", { replace: true });
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/botoes/${botao.id}/ocultar?perfilId=${encodeURIComponent(perfilId)}`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error(await getApiError(response));
+      }
+
+      setBotoes((anteriores) =>
+        anteriores.filter((item) => item.id !== botao.id),
+      );
+      removerFavorito(perfilId, botao.id);
+      setTotalOcultos((anterior) => anterior + 1);
+    } catch (error) {
+      aviso(error.message || "Erro ao ocultar botão.", "erro");
+    }
+  };
+
   const irParaCriarBotao = () => {
     navigate(`/criar-botao/${perfilId}`, { state: { categoriaId } });
   };
@@ -368,11 +418,28 @@ export default function BotoesPage() {
         </div>
 
         {editando && (
-          <div className="mb-8">
+          <div className="mb-8 flex flex-col gap-3">
             <BarraEdicao
               texto="Toque no botão que quer editar."
               onConcluir={() => setEditando(false)}
             />
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `/perfil/${perfilId}/categoria/${categoriaId}/botoes-ocultos`,
+                )
+              }
+              className="inline-flex items-center gap-2 self-start rounded-xl border-2 border-[#365FB3] bg-white px-5 py-3 text-sm font-semibold text-[#365FB3] transition hover:bg-[#365FB3] hover:text-white"
+            >
+              <FiEyeOff size={18} aria-hidden="true" />
+              Botões ocultos
+              {totalOcultos > 0 && (
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#1F3F80] px-1.5 text-xs font-bold text-white">
+                  {totalOcultos}
+                </span>
+              )}
+            </button>
           </div>
         )}
 
@@ -411,6 +478,13 @@ export default function BotoesPage() {
                       setErroExclusao("");
                       setBotaoParaExcluir(botao);
                     }}
+                  />
+                )}
+
+                {editando && botao.padrao && (
+                  <AcaoOcultar
+                    nome={botao.nome}
+                    onClick={() => ocultarBotao(botao)}
                   />
                 )}
               </div>

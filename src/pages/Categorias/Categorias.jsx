@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { FiEyeOff } from "react-icons/fi";
 import HeaderPerfil from "../../components/HeaderPerfil.jsx";
 import CreditoArasaac from "../../components/CreditoArasaac";
 import SenhaModal from "../../components/SenhaModal.jsx";
@@ -24,6 +25,7 @@ import {
   SeloEditar,
   AcaoExcluir,
   AcaoRestaurar,
+  AcaoOcultar,
 } from "../../components/ModoEdicao";
 
 const PASSOS_TUTORIAL = [
@@ -101,6 +103,7 @@ export default function CategoriasPage() {
   const [excluindo, setExcluindo] = useState(false);
   const [erroExclusao, setErroExclusao] = useState("");
   const [pagina, setPagina] = useState(1);
+  const [totalOcultas, setTotalOcultas] = useState(0);
   const carrosselRef = useRef(null);
   const categoriasPorPagina = 8;
 
@@ -141,10 +144,19 @@ export default function CategoriasPage() {
 
     try {
       // Perfil e categorias são buscados ao mesmo tempo
-      const [perfilResponse, categoriasResponse] = await Promise.all([
-        fetch(`${API_BASE_URL}/perfis/${perfilId}`, { headers }),
-        fetch(`${API_BASE_URL}/categorias/perfil/${perfilId}`, { headers }),
-      ]);
+      const [perfilResponse, categoriasResponse, ocultasResponse] =
+        await Promise.all([
+          fetch(`${API_BASE_URL}/perfis/${perfilId}`, { headers }),
+          fetch(`${API_BASE_URL}/categorias/perfil/${perfilId}`, { headers }),
+          fetch(
+            `${API_BASE_URL}/categorias/perfil/${perfilId}/ocultas`,
+            { headers },
+          ),
+        ]);
+
+      if (ocultasResponse.ok) {
+        setTotalOcultas((await ocultasResponse.json()).length);
+      }
 
       if (perfilResponse.ok) {
         const perfilData = await perfilResponse.json();
@@ -274,6 +286,49 @@ export default function CategoriasPage() {
     }
   };
 
+  const ocultarCategoria = async (categoria) => {
+    const ok = await confirmar({
+      titulo: "Ocultar categoria?",
+      mensagem: (
+        <>
+          A categoria <strong>{categoria.nome}</strong> deixará de aparecer
+          neste perfil. Ela não é apagada e pode ser mostrada novamente a
+          qualquer momento em "Itens ocultos".
+        </>
+      ),
+      textoConfirmar: "Ocultar",
+    });
+    if (!ok) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) return navigate("/", { replace: true });
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/categorias/${categoria.id}/ocultar?perfilId=${encodeURIComponent(perfilId)}`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error(await getApiError(response));
+      }
+
+      setCategorias((anteriores) => {
+        const restantes = anteriores.filter(
+          (item) => item.id !== categoria.id,
+        );
+        sincronizarFavoritosDasCategorias(perfilId, restantes);
+        return restantes;
+      });
+      setTotalOcultas((anterior) => anterior + 1);
+    } catch (error) {
+      aviso(error.message || "Erro ao ocultar categoria.", "erro");
+    }
+  };
+
   const handleCategoriaClick = (categoria) => {
     if (editando) {
       navigate(`/perfil/${perfilId}/categoria/${categoria.id}/editar`);
@@ -365,10 +420,25 @@ export default function CategoriasPage() {
         </h1>
 
         {editando && (
-          <BarraEdicao
-            texto="Toque na categoria que deseja editar."
-            onConcluir={() => setEditando(false)}
-          />
+          <div className="mb-6 flex flex-col gap-3">
+            <BarraEdicao
+              texto="Toque na categoria que deseja editar."
+              onConcluir={() => setEditando(false)}
+            />
+            <button
+              type="button"
+              onClick={() => navigate(`/perfil/${perfilId}/categorias/ocultas`)}
+              className="inline-flex items-center gap-2 self-start rounded-xl border-2 border-[#365FB3] bg-white px-5 py-3 text-sm font-semibold text-[#365FB3] transition hover:bg-[#365FB3] hover:text-white"
+            >
+              <FiEyeOff size={18} aria-hidden="true" />
+              Categorias ocultas
+              {totalOcultas > 0 && (
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#1F3F80] px-1.5 text-xs font-bold text-white">
+                  {totalOcultas}
+                </span>
+              )}
+            </button>
+          </div>
         )}
 
         {!editando && favoritos.length > 0 && (
@@ -490,6 +560,13 @@ export default function CategoriasPage() {
                         setErroExclusao("");
                         setCategoriaParaExcluir(categoria);
                       }}
+                    />
+                  )}
+
+                  {editando && categoria.padrao && (
+                    <AcaoOcultar
+                      nome={categoria.nome}
+                      onClick={() => ocultarCategoria(categoria)}
                     />
                   )}
                 </div>
