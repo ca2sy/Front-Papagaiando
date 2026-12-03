@@ -28,6 +28,24 @@ import {
 
 const PASSOS_TUTORIAL = [
   {
+    alvo: "favoritos",
+    titulo: "Botões favoritos",
+    descricao:
+      "Os botões marcados com o coração aparecem aqui para acesso rápido. Toque em um deles para reproduzir o áudio.",
+  },
+  {
+    alvo: "categorias",
+    titulo: "Categorias",
+    descricao:
+      "As categorias organizam os assuntos de comunicação. Abra uma categoria para ver os botões disponíveis.",
+  },
+  {
+    alvo: "primeira-categoria",
+    titulo: "Abrir uma categoria",
+    descricao:
+      "Toque em uma categoria para abrir os botões dela. Para ouvir uma mensagem, basta tocar uma vez no botão; o áudio começa automaticamente.",
+  },
+  {
     alvo: "menu-criar-categoria",
     abrirMenu: true,
     titulo: "Criar categoria pelo menu",
@@ -61,24 +79,6 @@ const PASSOS_TUTORIAL = [
     titulo: "Trocar de perfil",
     descricao:
       "Volta à lista de perfis para escolher outra pessoa. A opção Sair da conta fica no rodapé do menu.",
-  },
-  {
-    alvo: "favoritos",
-    titulo: "Botões favoritos",
-    descricao:
-      "Os botões marcados com o coração aparecem aqui para acesso rápido. Toque em um deles para reproduzir o áudio.",
-  },
-  {
-    alvo: "categorias",
-    titulo: "Categorias",
-    descricao:
-      "As categorias organizam os assuntos de comunicação. Abra uma categoria para ver os botões disponíveis.",
-  },
-  {
-    alvo: "primeira-categoria",
-    titulo: "Abrir uma categoria",
-    descricao:
-      "Toque em uma categoria para abrir os botões dela. Para ouvir uma mensagem, basta tocar uma vez no botão; o áudio começa automaticamente.",
   },
 ];
 
@@ -345,6 +345,7 @@ export default function CategoriasPage() {
           <TutorialGuiado
             perfilId={perfilId}
             contexto="categorias"
+            versao={2}
             passos={PASSOS_TUTORIAL}
           />
         }

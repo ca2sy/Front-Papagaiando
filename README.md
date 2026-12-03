@@ -1,96 +1,139 @@
 # Papagaiando — Frontend
 
-Aplicação web de comunicação com perfis personalizados, categorias e botões com imagens e áudios. O frontend permite criar e editar esses conteúdos e usa uma API para autenticação e dados, além do Supabase Storage para arquivos.
+Aplicação web de **Comunicação Aumentativa e Alternativa (CAA)**. O Papagaiando ajuda pessoas com dificuldade de fala a se comunicar tocando em botões com imagens e áudio. Os botões são organizados em categorias, como alimentação, emoções e rotina.
+
+Este repositório contém a interface web: login, seleção de perfis, navegação pelas categorias e botões, gerenciamento do conteúdo e reprodução de áudio. Os dados e as regras de negócio são fornecidos pela [API do Papagaiando](https://github.com/ca2sy/Back-Node-Papagaiando); imagens e áudios enviados pelo usuário são armazenados no Supabase Storage.
+
+## O que o aplicativo oferece
+
+- Cadastro, login e gerenciamento da conta.
+- Criação e edição de perfis para diferentes pessoas que usam o aplicativo.
+- Navegação por categorias e botões de comunicação, com reprodução de áudio ao tocar em um botão.
+- Gravação de áudio pelo microfone ou envio de um arquivo de áudio.
+- Envio de imagens para os botões e categorias.
+- Favoritos para acesso rápido aos botões mais usados.
+- Criação, edição, restauração e remoção de categorias e botões, conforme as permissões e regras da API.
+- Tutoriais guiados nas telas principais e nos formulários de edição.
+
+## Conceitos do sistema
+
+- **Conta:** autentica o responsável e reúne os perfis.
+- **Perfil:** representa uma pessoa que usa o aplicativo e mantém seu próprio conteúdo e favoritos.
+- **Categoria:** organiza os botões por assunto.
+- **Botão:** uma mensagem de comunicação com nome, imagem e áudio.
+- **Conteúdo padrão e personalizado:** a API determina quais itens são compartilhados e quais pertencem a um perfil. Alterações em conteúdo padrão são específicas do perfil.
+
+## Tecnologias
+
+| Tecnologia | Uso |
+| --- | --- |
+| React 19 | Interface e componentes |
+| Vite 7 | Servidor de desenvolvimento e build |
+| React Router | Navegação entre as telas |
+| Tailwind CSS 4 | Estilos |
+| Supabase Storage | Armazenamento de imagens e áudios |
+| Vitest, Testing Library e jsdom | Testes automatizados da interface |
+| ESLint | Análise estática do código |
+
+## Estrutura do projeto
+
+```text
+.
+├── .github/workflows/  automação de lint, testes e build no GitHub Actions
+├── public/             arquivos públicos servidos pelo Vite
+├── src/
+│   ├── assets/          imagens incluídas no frontend
+│   ├── components/      componentes reutilizáveis e seus testes
+│   ├── hooks/           hooks, incluindo controle de reprodução de áudio
+│   ├── pages/           telas de conta, perfil, categorias e botões
+│   ├── services/        integração com API, Supabase, cache e favoritos
+│   ├── App.jsx          componente raiz
+│   ├── main.jsx         montagem da aplicação e rotas
+│   └── setupTests.js    configuração do ambiente de testes
+├── index.html           documento HTML de entrada
+├── vite.config.js       configuração do Vite e do Vitest
+└── package.json         dependências e comandos do projeto
+```
 
 ## Requisitos
 
-- [Node.js](https://nodejs.org/) 20.19 ou superior, ou 22.12 ou superior (requisito do Vite 7).
+- Node.js 20.19 ou superior, ou 22.12 ou superior (requisito do Vite 7).
 - npm, incluído na instalação do Node.js.
 - Navegador moderno. Para gravar áudio, permita o acesso ao microfone.
 
-Não é necessário instalar React, Vite ou outras dependências globalmente: elas são instaladas pelo npm a partir do projeto.
+## Como rodar localmente
 
-## Instalação e execução
-
-No terminal, entre na pasta do projeto e instale as dependências:
+Instale as dependências:
 
 ```bash
 npm ci
 ```
 
-Inicie o servidor local:
+Inicie o servidor de desenvolvimento:
 
 ```bash
 npm run dev
 ```
 
-Abra no navegador o endereço exibido pelo Vite (normalmente `http://localhost:5173`).
+Abra no navegador o endereço exibido pelo Vite, normalmente `http://localhost:5173`.
 
-## Configuração da API
-
-O frontend usa `VITE_API_URL` como endereço-base da API. Se a variável não estiver definida, o padrão é `http://localhost:3000`. Para usar outra instância local ou remota, crie um arquivo `.env.local` na raiz:
+O frontend precisa que a API esteja rodando e acessível. Por padrão, usa `http://localhost:3000`. Para apontar para outra instância, crie `.env.local` na raiz:
 
 ```env
 VITE_API_URL=http://localhost:3000
 ```
 
-Substitua o valor pelo endereço da API desejada. Reinicie o servidor Vite após alterar essa configuração. Este repositório contém apenas o frontend; para login, cadastro e gerenciamento de perfis, a API precisa estar disponível no endereço configurado.
+Troque o valor pelo endereço-base da API e reinicie o Vite depois de alterar o arquivo. Consulte o README do [backend](https://github.com/ca2sy/Back-Node-Papagaiando) para instruções sobre banco, variáveis de ambiente e inicialização da API.
 
-## Supabase e arquivos
+### Supabase Storage
 
-O projeto também usa o Supabase Storage para imagens e áudios. A conexão está configurada em `src/services/supabase.js`; os buckets usados pelo código são `papagaiando-imagens` e `papagaiando-audios`. A API do Supabase deve estar acessível e esses buckets precisam estar configurados no projeto Supabase. Configurar `VITE_API_URL` não substitui essa dependência.
+O frontend envia imagens e áudios para os buckets `papagaiando-imagens` e `papagaiando-audios`. A integração está em `src/services/supabase.js`; o projeto Supabase e os buckets precisam estar disponíveis e configurados para upload e leitura pública dos arquivos. A variável `VITE_API_URL` configura somente a API e não altera essa integração.
 
 ## Comandos
 
-| Comando | Descrição |
+| Comando | O que faz |
 | --- | --- |
 | `npm run dev` | Inicia o servidor de desenvolvimento com atualização automática. |
 | `npm run build` | Gera a versão de produção em `dist/`. |
 | `npm run preview` | Serve localmente a versão gerada em `dist/`. |
-| `npm run lint` | Executa o ESLint. |
+| `npm run lint` | Executa o ESLint no projeto. |
+| `npm test` | Executa a suíte automatizada uma vez. |
+| `npm run test:watch` | Executa os testes em modo de observação. |
 
-## Tecnologias
+## Testes e integração contínua
 
-React 19, Vite 7, React Router, Tailwind CSS 4, Supabase e Axios.
+Os testes usam **Vitest**, **React Testing Library** e **jsdom**. Eles exercitam comportamentos do frontend sem exigir uma API ou um banco reais:
 
-## Testes
+- **Cache (`src/services/cache.test.js`):** leitura e gravação no `localStorage`, prefixo das chaves, limpeza seletiva e tratamento de conteúdo inválido.
+- **Reprodução de áudio (`src/hooks/useAudioPlayback.test.js` e `src/components/BotaoFala.test.jsx`):** pré-carregamento, prevenção de reproduções simultâneas e estados de carregamento/reprodução.
+- **Tutorial e menu (`src/components/TutorialGuiado.test.jsx` e `src/components/HeaderPerfil.test.jsx`):** abertura inicial, conclusão, retomada, separação por perfil, versão do tutorial e comportamento do menu.
+- **Componentes de navegação e conteúdo (`src/components/BotaoVoltar.test.jsx` e `src/components/TituloSecao.test.jsx`):** texto, interação e estado desabilitado do botão voltar; título, subtítulo e nível do cabeçalho.
+
+Para executar localmente:
 
 ```bash
-npm run lint   # eslint
-npm test       # vitest + testing-library
-npm run build  # confere se o build de produção fecha sem erro
+npm run lint
+npm test
+npm run build
 ```
 
-Os testes ficam ao lado do que testam (`Componente.test.jsx`, `servico.test.js`). O workflow `.github/workflows/ci.yml` roda os três passos acima a cada push/PR na `main` - dá pra acompanhar na aba **Actions** do repositório.
+O workflow `.github/workflows/ci.yml` executa lint, testes e build em cada push e pull request direcionado à branch `main`, usando Node.js 22. Os resultados podem ser acompanhados na aba **Actions** do GitHub. A suíte atual é focada no frontend; ela não substitui testes de integração com a API ou com o Supabase.
 
-## Tutorial de uso
-
-### O que cada parte faz
-
-- **Conta:** permite entrar ou criar uma conta. A conta guarda os perfis e protege as ações de gerenciamento.
-- **Perfis:** representam as pessoas que vão se comunicar. Cada perfil tem suas próprias categorias e botões.
-- **Categorias:** organizam os assuntos, como “Alimentação”, “Animais” ou “Rotina”.
-- **Botões:** cada botão tem uma imagem e pode ter um áudio gravado ou enviado. Toque nele para reproduzir a mensagem.
-- **Favoritos:** o coração adiciona ou remove um botão dos favoritos, que aparecem no alto da tela de categorias.
-- **Menu:** reúne as opções de criação e edição, edição do perfil e troca de perfil.
+## Guia de uso
 
 ### Primeiro acesso
 
-1. Na tela inicial, entre com sua conta. Se ainda não tiver uma, escolha **Criar conta** e preencha o formulário.
-2. Na tela **Quem vai se comunicar?**, escolha um perfil existente ou selecione **Criar perfil**. Informe o nome e escolha uma imagem.
-3. Abra o perfil para ver as categorias. Para começar uma coleção nova, use o menu e escolha **Criar categoria**; informe um nome e selecione uma imagem.
-4. Abra a categoria e escolha **Novo botão**. Preencha o nome, selecione a categoria, escolha uma imagem e adicione um áudio.
-5. Para gravar, escolha **Iniciar gravação**, permita o acesso ao microfone e, ao terminar, selecione **Parar gravação**. Para usar um áudio pronto, escolha **Enviar arquivo de áudio**. Salve o botão.
-6. Volte à categoria e toque no botão para ouvir a mensagem. Enquanto o áudio carrega ou toca, o botão mostra o estado atual e os outros ficam temporariamente desabilitados para evitar reproduções sobrepostas.
+1. Entre com sua conta. Se ainda não tiver uma, escolha **Criar conta**.
+2. Na tela de perfis, escolha um perfil existente ou crie um novo com nome e imagem.
+3. Abra o perfil para ver as categorias. Use o menu lateral para criar uma categoria ou um botão.
+4. Abra uma categoria e escolha **Novo botão** para criar uma mensagem nela. O formulário permite informar nome, categoria, imagem e áudio.
+5. Para gravar um áudio, escolha **Iniciar gravação**, permita o acesso ao microfone e, ao terminar, selecione **Parar gravação**. Também é possível enviar um arquivo de áudio.
+6. Salve o botão e toque nele na categoria para reproduzir a mensagem.
 
-### Gerenciar o conteúdo
+### Uso e gerenciamento
 
-- Toque no coração ao lado de um botão para adicioná-lo aos favoritos. Na tela de categorias, toque em um favorito para reproduzi-lo.
-- No menu, escolha **Editar categorias** ou **Editar botões**. Confirme a senha da conta se solicitado e selecione o item que deseja alterar.
-- Use **Novo botão** ou **Criar categoria** para adicionar conteúdo. Para editar seu próprio perfil, escolha **Editar perfil** no menu.
-- Na tela de perfis, **Gerenciar perfis** permite editar ou excluir perfis. A exclusão de um perfil também remove os dados associados e não pode ser desfeita.
-- Use **Trocar de perfil** no menu para voltar à lista de perfis, ou **Sair da conta** para encerrar a sessão.
-
-### Guia interativo
-
-Na primeira visita às telas de categorias, botões e formulários de edição de cada perfil, o app abre um guia com foco circular nos controles importantes. O guia abre o menu para explicar as opções e acompanha os formulários de edição de perfil, categoria e botão. Use **Próximo** e **Anterior** para navegar, ou **Pular tutorial** para fechar. O botão **Tutorial** permite rever o guia depois. O progresso é guardado separadamente por perfil e por tela neste navegador.
+- Toque no coração ao lado de um botão para adicioná-lo ou removê-lo dos favoritos. Os favoritos aparecem na tela de categorias.
+- Enquanto um áudio carrega ou toca, a interface indica o estado e bloqueia temporariamente os outros botões para evitar sobreposição.
+- Para editar ou remover itens, escolha **Editar categorias** ou **Editar botões** no menu e selecione o item desejado.
+- O menu também permite criar categorias e botões, editar o perfil atual ou trocar de perfil.
+- O tutorial guiado aparece na primeira visita às telas principais e aos formulários de edição. Use **Próximo** e **Anterior** para navegar, **Pular tutorial** para fechar ou **Tutorial** no menu para revê-lo. O progresso é guardado por perfil e tela neste navegador.

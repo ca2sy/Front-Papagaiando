@@ -45,7 +45,7 @@ const PASSOS_TUTORIAL = [
     alvo: "novo-botao",
     titulo: "Criar um botão",
     descricao:
-      "Use esta opção para adicionar uma mensagem com nome, imagem e áudio gravado ou enviado do dispositivo.",
+      "Use Novo botão nesta tela ou escolha Criar botão no menu lateral para adicionar uma mensagem com nome, imagem e áudio gravado ou enviado do dispositivo.",
   },
   {
     alvo: "menu-modo-edicao",
@@ -53,13 +53,6 @@ const PASSOS_TUTORIAL = [
     titulo: "Menu de ações",
     descricao:
       "O menu reúne as ações do perfil. Escolha Editar botões para ativar o modo de edição; depois toque no botão que deseja alterar ou excluir.",
-  },
-  {
-    alvo: "menu-criar-botao",
-    abrirMenu: true,
-    titulo: "Criar botão pelo menu",
-    descricao:
-      "Esta opção abre o formulário para criar uma mensagem com imagem e áudio. Você também pode usar o botão Novo botão nesta tela.",
   },
   {
     alvo: "menu-editar-perfil",
@@ -335,7 +328,7 @@ export default function BotoesPage() {
           <TutorialGuiado
             perfilId={perfilId}
             contexto="botoes"
-            versao={2}
+            versao={3}
             passos={PASSOS_TUTORIAL}
           />
         }
