@@ -101,7 +101,7 @@ export default function BotoesOcultos() {
         </div>
       </header>
 
-      <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
         <button
           type="button"
           onClick={voltar}
@@ -120,7 +120,7 @@ export default function BotoesOcultos() {
         </p>
 
         {botoes.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:gap-x-7 lg:gap-y-10">
+          <ul className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:gap-x-7 lg:gap-y-10">
             {botoes.map((botao) => (
               <li
                 key={botao.id}

@@ -106,7 +106,7 @@ Os testes usam **Vitest**, **React Testing Library** e **jsdom**. Eles exercitam
 
 - **Cache (`src/services/cache.test.js`):** leitura e gravação no `localStorage`, prefixo das chaves, limpeza seletiva e tratamento de conteúdo inválido.
 - **Reprodução de áudio (`src/hooks/useAudioPlayback.test.js` e `src/components/BotaoFala.test.jsx`):** pré-carregamento, prevenção de reproduções simultâneas e estados de carregamento/reprodução.
-- **Tutorial e menu (`src/components/TutorialGuiado.test.jsx` e `src/components/HeaderPerfil.test.jsx`):** abertura inicial, conclusão, retomada, separação por perfil, versão do tutorial e comportamento do menu.
+- **Tutorial, menu e proteção por senha (`src/components/TutorialGuiado.test.jsx`, `src/components/HeaderPerfil.test.jsx` e `src/pages/Perfil/MeusPerfis.test.jsx`):** abertura, conclusão e retomada do tutorial; menu; pedido de senha para trocar de perfil, sair da conta, gerenciar perfis e editar um perfil.
 - **Componentes de navegação e conteúdo (`src/components/BotaoVoltar.test.jsx` e `src/components/TituloSecao.test.jsx`):** texto, interação e estado desabilitado do botão voltar; título, subtítulo e nível do cabeçalho.
 
 Para executar localmente:

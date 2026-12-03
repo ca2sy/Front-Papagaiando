@@ -52,4 +52,30 @@ describe("<HeaderPerfil />", () => {
       screen.getByRole("dialog", { name: "Menu do perfil" }),
     ).toBeInTheDocument();
   });
+
+  it("pede a senha antes de trocar de perfil ou sair da conta", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("token", "sessao-valida");
+
+    render(
+      <MemoryRouter>
+        <HeaderPerfil perfil={{ id: "perfil-1", nome: "Perfil de teste" }} />
+      </MemoryRouter>,
+    );
+
+    const menuButton = screen.getByRole("button", { name: "Abrir menu" });
+    await user.click(menuButton);
+    await user.click(screen.getByRole("button", { name: "Trocar de perfil" }));
+    expect(
+      screen.getByRole("dialog", { name: "Área do responsável" }),
+    ).toHaveTextContent("Digite a senha da conta para trocar de perfil.");
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    await user.click(menuButton);
+    await user.click(screen.getByRole("button", { name: "Sair da conta" }));
+    expect(
+      screen.getByRole("dialog", { name: "Área do responsável" }),
+    ).toHaveTextContent("Digite a senha da conta para sair.");
+    expect(localStorage.getItem("token")).toBe("sessao-valida");
+  });
 });

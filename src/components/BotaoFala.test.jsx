@@ -21,6 +21,7 @@ describe("<BotaoFala />", () => {
     rerender(<BotaoFala botao={botao} onClick={vi.fn()} reproduzindo />);
 
     expect(screen.getByRole("status")).toHaveTextContent("Tocando áudio");
+    expect(screen.getByText("Tocando áudio")).toHaveClass("sr-only");
   });
 
   it("desabilita os botões enquanto outro áudio está tocando", async () => {

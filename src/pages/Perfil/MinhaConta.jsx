@@ -28,7 +28,7 @@ export default function MinhaConta() {
   const [loading, setLoading] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
-  // "salvar" ou "excluir": qual ação está esperando a senha atual
+  // Ação protegida que está esperando a senha atual.
   const [acaoPendente, setAcaoPendente] = useState(null);
 
   useEffect(() => {
@@ -57,6 +57,10 @@ export default function MinhaConta() {
   }, [navigate]);
 
   const sair = () => {
+    setAcaoPendente("sair");
+  };
+
+  const encerrarSessao = () => {
     sairDaConta();
     navigate("/", { replace: true });
   };
@@ -119,7 +123,7 @@ export default function MinhaConta() {
 
       if (!res.ok) throw new Error(await getApiError(res));
 
-      sair();
+      encerrarSessao();
     } catch (err) {
       setErro(err.message);
     }
@@ -130,6 +134,7 @@ export default function MinhaConta() {
     setAcaoPendente(null);
     if (acao === "salvar") salvar();
     if (acao === "excluir") excluir();
+    if (acao === "sair") encerrarSessao();
   };
 
   if (loading) {
@@ -350,7 +355,9 @@ export default function MinhaConta() {
         mensagem={
           acaoPendente === "excluir"
             ? "Digite sua senha atual para excluir a conta."
-            : "Digite sua senha atual para salvar as alterações."
+            : acaoPendente === "sair"
+              ? "Digite sua senha atual para sair da conta."
+              : "Digite sua senha atual para salvar as alterações."
         }
         onClose={() => setAcaoPendente(null)}
         onConfirm={aoConfirmarSenha}

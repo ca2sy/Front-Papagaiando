@@ -29,7 +29,7 @@ export default function HeaderPerfil({
   tutorial,
 }) {
   const [menuAberto, setMenuAberto] = useState(false);
-  const [pedindoSenha, setPedindoSenha] = useState(false);
+  const [acaoProtegida, setAcaoProtegida] = useState(null);
   const navigate = useNavigate();
 
   const itens = itemEdicao
@@ -49,16 +49,8 @@ export default function HeaderPerfil({
   const handleMenuClick = (acao) => {
     setMenuAberto(false);
 
-    if (acao === "sair-conta") {
-      sairDaConta();
-
-      navigate("/", { replace: true });
-      return;
-    }
-
-    if (acao === "sair") {
-      // Trocar de perfil exige a senha da conta
-      setPedindoSenha(true);
+    if (acao === "sair" || acao === "sair-conta") {
+      setAcaoProtegida(acao);
       return;
     }
 
@@ -185,13 +177,24 @@ export default function HeaderPerfil({
       </aside>
 
       <SenhaModal
-        isOpen={pedindoSenha}
-        titulo="Trocar de perfil"
-        mensagem="Digite a senha da conta para trocar de perfil."
-        onClose={() => setPedindoSenha(false)}
+        isOpen={Boolean(acaoProtegida)}
+        titulo="Área do responsável"
+        mensagem={
+          acaoProtegida === "sair-conta"
+            ? "Digite a senha da conta para sair."
+            : "Digite a senha da conta para trocar de perfil."
+        }
+        onClose={() => setAcaoProtegida(null)}
         onConfirm={() => {
-          setPedindoSenha(false);
-          navigate("/meus-perfis");
+          const acao = acaoProtegida;
+          setAcaoProtegida(null);
+
+          if (acao === "sair-conta") {
+            sairDaConta();
+            navigate("/", { replace: true });
+          } else {
+            navigate("/meus-perfis");
+          }
         }}
       />
     </header>

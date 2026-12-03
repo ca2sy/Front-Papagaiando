@@ -445,16 +445,16 @@ export default function CategoriasPage() {
           <section
             aria-labelledby="titulo-favoritos"
             data-tour="favoritos"
-            className="mb-10 rounded-3xl bg-[#CFE5F5] p-5 sm:p-6"
+            className="mb-10 rounded-3xl bg-[#CFE5F5] p-4 sm:p-5"
           >
             <h2
               id="titulo-favoritos"
-              className="mb-5 text-xl font-bold text-[#1F3F80]"
+              className="mb-4 text-xl font-bold text-[#1F3F80]"
             >
               Botões favoritos
             </h2>
 
-            <div className="flex items-center gap-3">
+            <div             className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => moverCarrossel(-1)}
@@ -466,13 +466,13 @@ export default function CategoriasPage() {
 
               <div
                 ref={carrosselRef}
-                className="flex min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth"
+                className="flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth"
                 style={{ scrollbarWidth: "none" }}
               >
                 {favoritos.map((botao) => (
                   <div
                     key={botao.id}
-                    className="min-w-0 shrink-0 basis-[calc((100%-1rem)/2)] snap-start sm:basis-[calc((100%-2rem)/3)] lg:basis-[calc((100%-3rem)/4)]"
+                    className="min-w-0 shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start sm:basis-[calc((100%-1.5rem)/3)] lg:basis-[calc((100%-3rem)/5)] 2xl:basis-[calc((100%-3.75rem)/6)]"
                   >
                     <BotaoFala
                       botao={botao}

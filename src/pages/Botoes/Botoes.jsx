@@ -311,11 +311,6 @@ export default function BotoesPage() {
   };
 
   const handleMenuClick = (acao) => {
-    // No modo edição a senha já foi confirmada
-    if (editando && acao === "criar-botao") {
-      irParaCriarBotao();
-      return;
-    }
     setAcaoSelecionada(acao);
     setShowSenhaModal(true);
   };
@@ -384,7 +379,7 @@ export default function BotoesPage() {
         }
       />
 
-      <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
@@ -444,7 +439,7 @@ export default function BotoesPage() {
         )}
 
         {botoes.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:gap-x-7 lg:gap-y-10">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:gap-x-7 lg:gap-y-10">
             {botoes.map((botao, index) => (
               <div key={botao.id} className="relative min-w-0">
                 <BotaoFala

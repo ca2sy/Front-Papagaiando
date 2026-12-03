@@ -52,14 +52,14 @@ export default function BotaoFala({
               : `Botão ${botao.nome}, sem áudio`
         }
         aria-busy={carregandoAudio}
-        className={`relative aspect-square w-full overflow-hidden rounded-xl border-2 bg-white text-left shadow-lg transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30 ${
+        className={`relative aspect-square w-full overflow-hidden rounded-xl border-2 bg-white text-left shadow-md transition-colors duration-200 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3] ${
           reproduzindo
-            ? "border-[#365FB3] ring-2 ring-[#365FB3]/30"
-            : "border-transparent group-hover:border-blue-500"
+            ? "border-[#365FB3]"
+            : "border-transparent [@media(hover:hover)]:hover:border-blue-500"
         } ${
           audioOcupado && !reproduzindo
             ? "cursor-not-allowed opacity-60"
-            : "hover:scale-105 hover:shadow-xl"
+            : "active:scale-[0.99] [@media(hover:hover)]:hover:shadow-lg"
         }`}
       >
         <img
@@ -76,7 +76,7 @@ export default function BotaoFala({
           <span
             role="status"
             aria-live="polite"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#1F3F80]/75 px-2 text-center font-semibold text-white"
+            className="absolute inset-0 flex items-center justify-center bg-[#1F3F80]/75 px-2 text-center font-semibold text-white"
           >
             {carregandoAudio ? (
               <span
@@ -86,10 +86,12 @@ export default function BotaoFala({
             ) : (
               <FiVolume2
                 aria-hidden="true"
-                className="h-8 w-8 animate-pulse"
+                className="h-10 w-10 animate-pulse"
               />
             )}
-            {carregandoAudio ? "Carregando áudio..." : "Tocando áudio"}
+            <span className="sr-only">
+              {carregandoAudio ? "Carregando áudio..." : "Tocando áudio"}
+            </span>
           </span>
         )}
       </button>
