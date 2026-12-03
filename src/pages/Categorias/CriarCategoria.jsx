@@ -6,6 +6,30 @@ import { Spinner } from "../../components/Carregando";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import { useVoltar } from "../../services/navegacao";
 import papagaiandoImg from "../../assets/papagaiando.jpg";
+import TutorialGuiado from "../../components/TutorialGuiado";
+
+const PASSOS_TUTORIAL = [
+  {
+    alvo: "criar-nome-categoria",
+    titulo: "Nome da categoria",
+    descricao: "Digite um nome curto que ajude a organizar os botões.",
+  },
+  {
+    alvo: "criar-imagem-categoria",
+    titulo: "Imagem da categoria",
+    descricao: "Escolha uma imagem para representar a categoria.",
+  },
+  {
+    alvo: "criar-previa-categoria",
+    titulo: "Prévia",
+    descricao: "Confira como o nome e a imagem vão aparecer.",
+  },
+  {
+    alvo: "criar-salvar-categoria",
+    titulo: "Criar categoria",
+    descricao: "Toque aqui para salvar a nova categoria.",
+  },
+];
 
 export default function CriarCategoria() {
   const [nome, setNome] = useState("");
@@ -129,7 +153,15 @@ export default function CriarCategoria() {
             />
             <span className="text-xl font-bold">Papagaiando</span>
           </div>
-          <span className="text-sm font-medium">Área do responsável</span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium">Área do responsável</span>
+            <TutorialGuiado
+              perfilId={perfilId}
+              contexto="criar-categoria"
+              passos={PASSOS_TUTORIAL}
+              modoManual
+            />
+          </div>
         </div>
       </header>
 
@@ -149,7 +181,7 @@ export default function CriarCategoria() {
           onSubmit={handleSubmit}
           className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]"
         >
-          <section className="flex flex-col rounded-3xl bg-white p-6 sm:p-8">
+          <section className="order-last flex flex-col rounded-3xl bg-white p-6 sm:p-8 lg:order-first">
             <div>
               <label
                 htmlFor="nome-categoria"
@@ -159,6 +191,7 @@ export default function CriarCategoria() {
               </label>
               <input
                 id="nome-categoria"
+                data-tour="criar-nome-categoria"
                 type="text"
                 placeholder="Ex.: Animais, Cores, Alimentação..."
                 value={nome}
@@ -169,7 +202,7 @@ export default function CriarCategoria() {
               />
             </div>
 
-            <div className="mt-7">
+            <div className="mt-7" data-tour="criar-imagem-categoria">
               <p className="mb-3 font-semibold text-[#1F3F80]">
                 Imagem da categoria
               </p>
@@ -239,6 +272,7 @@ export default function CriarCategoria() {
             <div className="mt-auto flex flex-wrap gap-3 pt-10">
               <button
                 type="submit"
+                data-tour="criar-salvar-categoria"
                 disabled={loading}
                 className="flex min-w-[170px] items-center justify-center gap-2 rounded-xl bg-[#365FB3] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F80] disabled:opacity-60"
               >
@@ -257,11 +291,14 @@ export default function CriarCategoria() {
             </div>
           </section>
 
-          <aside className="flex flex-col rounded-3xl bg-[#CFE5F5] p-6 sm:p-8">
+          <aside
+            data-tour="criar-previa-categoria"
+            className="order-first flex flex-col rounded-3xl border border-[#A8BED6]/60 bg-[#CFE5F5] p-6 shadow-sm sm:p-8 lg:order-last"
+          >
             <h2 className="text-xl font-bold text-[#1F3F80]">Prévia</h2>
 
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8">
-              <div className="flex aspect-[5/4] w-full max-w-[250px] items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-5">
+              <div className="flex aspect-[5/4] w-full max-w-[300px] items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-5">
                 {previewImagem ? (
                   <img
                     src={previewImagem}

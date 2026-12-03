@@ -83,6 +83,27 @@ describe("<TutorialGuiado />", () => {
     expect(await screen.findByText("Favoritar um botão")).toBeInTheDocument();
   });
 
+  it("só inicia ao clicar no botão no modo manual", async () => {
+    const user = userEvent.setup();
+    render(
+      <TutorialGuiado
+        perfilId="perfil-5"
+        contexto="criar-categoria"
+        passos={passos}
+        modoManual
+      />,
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const botao = screen.getByRole("button", { name: "Iniciar tutorial" });
+    expect(botao).toHaveClass("fixed");
+    expect(botao).toHaveClass("top-20");
+
+    await user.click(botao);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByText("Menu do perfil")).toBeInTheDocument();
+  });
+
   it("abre o menu antes de destacar uma opção", async () => {
     const user = userEvent.setup();
     document.body.innerHTML = "";

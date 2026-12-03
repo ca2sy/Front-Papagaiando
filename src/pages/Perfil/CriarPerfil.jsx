@@ -9,6 +9,30 @@ import { useVoltar } from "../../services/navegacao";
 import { Spinner } from "../../components/Carregando";
 
 import papagaiandoImg from "../../assets/papagaiando.jpg";
+import TutorialGuiado from "../../components/TutorialGuiado";
+
+const PASSOS_TUTORIAL = [
+  {
+    alvo: "criar-nome-perfil",
+    titulo: "Nome do perfil",
+    descricao: "Digite o nome da pessoa que vai usar este perfil.",
+  },
+  {
+    alvo: "criar-imagem-perfil",
+    titulo: "Imagem do perfil",
+    descricao: "Escolha uma imagem para identificar o perfil.",
+  },
+  {
+    alvo: "criar-previa-perfil",
+    titulo: "Prévia",
+    descricao: "Confira o nome e a imagem antes de criar o perfil.",
+  },
+  {
+    alvo: "criar-salvar-perfil",
+    titulo: "Criar perfil",
+    descricao: "Quando estiver tudo certo, toque em Criar perfil.",
+  },
+];
 
 export default function CriarPerfil() {
   const [nome, setNome] = useState("");
@@ -100,7 +124,14 @@ export default function CriarPerfil() {
             <span className="text-xl font-bold">Papagaiando</span>
           </div>
 
-          <span className="text-sm font-medium">Área do responsável</span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium">Área do responsável</span>
+            <TutorialGuiado
+              contexto="criar-perfil"
+              passos={PASSOS_TUTORIAL}
+              modoManual
+            />
+          </div>
         </div>
       </header>
 
@@ -119,7 +150,7 @@ export default function CriarPerfil() {
           onSubmit={handleSubmit}
           className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]"
         >
-          <section className="flex flex-col rounded-3xl bg-white p-6 sm:p-8">
+          <section className="order-last flex flex-col rounded-3xl bg-white p-6 sm:p-8 lg:order-first">
             <div>
               <label
                 htmlFor="nome-perfil"
@@ -130,6 +161,7 @@ export default function CriarPerfil() {
 
               <input
                 id="nome-perfil"
+                data-tour="criar-nome-perfil"
                 type="text"
                 placeholder="Digite o nome do perfil"
                 value={nome}
@@ -145,7 +177,10 @@ export default function CriarPerfil() {
                 Escolha uma imagem de perfil
               </p>
 
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div
+                data-tour="criar-imagem-perfil"
+                className="grid grid-cols-2 gap-4 sm:grid-cols-4"
+              >
                 {imagensPapagaiando.map((img) => (
                   <button
                     key={img.nome}
@@ -173,6 +208,7 @@ export default function CriarPerfil() {
             <div className="mt-auto flex flex-wrap gap-3 pt-10">
               <button
                 type="submit"
+                data-tour="criar-salvar-perfil"
                 disabled={loading}
                 className="flex min-w-[170px] items-center justify-center gap-2 rounded-xl bg-[#365FB3] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F80] disabled:opacity-60"
               >
@@ -191,11 +227,14 @@ export default function CriarPerfil() {
             </div>
           </section>
 
-          <aside className="flex flex-col rounded-3xl bg-[#CFE5F5] p-6 sm:p-8">
+          <aside
+            data-tour="criar-previa-perfil"
+            className="order-first flex flex-col rounded-3xl border border-[#A8BED6]/60 bg-[#CFE5F5] p-6 shadow-sm sm:p-8 lg:order-last"
+          >
             <h2 className="text-xl font-bold text-[#1F3F80]">Prévia</h2>
 
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8">
-              <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-4 sm:h-48 sm:w-48">
+              <div className="flex h-48 w-48 items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-4 sm:h-56 sm:w-56">
                 {fotoSelecionada ? (
                   <img
                     src={fotoSelecionada}

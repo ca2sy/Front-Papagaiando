@@ -199,6 +199,7 @@ export default function EditarBotao() {
               perfilId={perfilId}
               contexto="editar-botao"
               passos={PASSOS_TUTORIAL}
+              modoManual
             />
           </div>
         </div>
@@ -219,7 +220,7 @@ export default function EditarBotao() {
           onSubmit={handleSubmit}
           className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]"
         >
-          <section className="flex flex-col rounded-3xl bg-white p-6 sm:p-8">
+          <section className="order-last flex flex-col rounded-3xl bg-white p-6 sm:p-8 lg:order-first">
             <div>
               <label
                 htmlFor="nome-botao"
@@ -299,12 +300,12 @@ export default function EditarBotao() {
 
           <aside
             data-tour="editar-previa-botao"
-            className="h-fit rounded-3xl bg-[#CFE5F5] p-6 sm:p-8"
+            className="order-first h-fit rounded-3xl border border-[#A8BED6]/60 bg-[#CFE5F5] p-6 shadow-sm sm:p-8 lg:order-last"
           >
             <h2 className="text-xl font-bold text-[#1F3F80]">Prévia</h2>
 
             <div className="flex flex-col items-center gap-4 pb-2 pt-6">
-              <div className="flex aspect-[5/4] w-full max-w-[250px] items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-5">
+              <div className="flex aspect-[5/4] w-full max-w-[300px] items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-5">
                 {previewImagem ? (
                   <img
                     src={previewImagem}

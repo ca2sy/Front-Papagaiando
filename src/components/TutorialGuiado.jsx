@@ -54,6 +54,7 @@ export default function TutorialGuiado({
   contexto,
   passos,
   versao,
+  modoManual = false,
 }) {
   const storageKey = perfilId
     ? `tutorial:${perfilId}:${contexto}${versao ? `:v${versao}` : ""}`
@@ -87,7 +88,7 @@ export default function TutorialGuiado({
   }, []);
 
   useEffect(() => {
-    if (!storageKey) return;
+    if (modoManual || !storageKey) return;
 
     if (localStorage.getItem(storageKey) === "concluido") {
       setAberto(false);
@@ -95,7 +96,7 @@ export default function TutorialGuiado({
     }
 
     abrir();
-  }, [abrir, storageKey]);
+  }, [abrir, modoManual, storageKey]);
 
   useEffect(() => {
     if (!aberto) {
@@ -192,12 +193,16 @@ export default function TutorialGuiado({
         type="button"
         data-tour="tutorial"
         onClick={abrir}
-        aria-label="Abrir tutorial"
-        title="Rever tutorial"
-        className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left font-semibold text-[#004687] transition hover:bg-[#b3daff]/50"
+        aria-label={modoManual ? "Iniciar tutorial" : "Abrir tutorial"}
+        title={modoManual ? "Iniciar tutorial" : "Rever tutorial"}
+        className={
+          modoManual
+            ? "fixed right-4 top-20 z-[70] flex h-12 w-12 items-center justify-center rounded-full bg-[#365FB3] text-white shadow-lg transition hover:bg-[#1F3F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3] sm:right-6"
+            : "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left font-semibold text-[#004687] transition hover:bg-[#b3daff]/50"
+        }
       >
-        <FiHelpCircle size={20} aria-hidden="true" />
-        <span>Tutorial</span>
+        <FiHelpCircle size={modoManual ? 24 : 20} aria-hidden="true" />
+        <span className={modoManual ? "sr-only" : ""}>Tutorial</span>
       </button>
 
       {aberto && passo && (

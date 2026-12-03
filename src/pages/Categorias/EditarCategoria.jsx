@@ -185,6 +185,7 @@ export default function EditarCategoria() {
               perfilId={perfilId}
               contexto="editar-categoria"
               passos={PASSOS_TUTORIAL}
+              modoManual
             />
           </div>
         </div>
@@ -206,7 +207,7 @@ export default function EditarCategoria() {
           onSubmit={handleSubmit}
           className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]"
         >
-          <section className="flex flex-col rounded-3xl bg-white p-6 sm:p-8">
+          <section className="order-last flex flex-col rounded-3xl bg-white p-6 sm:p-8 lg:order-first">
             <div>
               <label
                 htmlFor="nome"
@@ -274,12 +275,12 @@ export default function EditarCategoria() {
 
           <aside
             data-tour="editar-previa-categoria"
-            className="flex flex-col rounded-3xl bg-[#CFE5F5] p-6 sm:p-8"
+            className="order-first flex flex-col rounded-3xl border border-[#A8BED6]/60 bg-[#CFE5F5] p-6 shadow-sm sm:p-8 lg:order-last"
           >
             <h2 className="text-xl font-bold text-[#1F3F80]">Prévia</h2>
 
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8">
-              <div className="flex aspect-[5/4] w-full max-w-[250px] items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-5">
+              <div className="flex aspect-[5/4] w-full max-w-[300px] items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-5">
                 {previewImagem ? (
                   <img
                     src={previewImagem}

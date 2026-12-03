@@ -6,6 +6,40 @@ import { Spinner } from "../../components/Carregando";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import { useVoltar } from "../../services/navegacao";
 import papagaiandoImg from "../../assets/papagaiando.jpg";
+import TutorialGuiado from "../../components/TutorialGuiado";
+
+const PASSOS_TUTORIAL = [
+  {
+    alvo: "criar-nome-botao",
+    titulo: "Nome do botão",
+    descricao: "Digite a palavra ou frase que será comunicada.",
+  },
+  {
+    alvo: "criar-categoria-botao",
+    titulo: "Categoria",
+    descricao: "Escolha em qual categoria este botão ficará.",
+  },
+  {
+    alvo: "criar-imagem-botao",
+    titulo: "Imagem do botão",
+    descricao: "Selecione uma imagem para ajudar a reconhecer a mensagem.",
+  },
+  {
+    alvo: "criar-audio-botao",
+    titulo: "Áudio do botão",
+    descricao: "Grave uma mensagem ou envie um arquivo de áudio.",
+  },
+  {
+    alvo: "criar-previa-botao",
+    titulo: "Prévia",
+    descricao: "Confira o nome e a imagem do botão.",
+  },
+  {
+    alvo: "criar-salvar-botao",
+    titulo: "Criar botão",
+    descricao: "Toque aqui para salvar o botão na categoria escolhida.",
+  },
+];
 
 export default function CriarBotao() {
   const [nome, setNome] = useState("");
@@ -314,7 +348,15 @@ export default function CriarBotao() {
             />
             <span className="text-xl font-bold">Papagaiando</span>
           </div>
-          <span className="text-sm font-medium">Área do responsável</span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium">Área do responsável</span>
+            <TutorialGuiado
+              perfilId={perfilId}
+              contexto="criar-botao"
+              passos={PASSOS_TUTORIAL}
+              modoManual
+            />
+          </div>
         </div>
       </header>
 
@@ -333,7 +375,7 @@ export default function CriarBotao() {
           onSubmit={handleSubmit}
           className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]"
         >
-          <section className="flex flex-col rounded-3xl bg-white p-6 sm:p-8">
+          <section className="order-last flex flex-col rounded-3xl bg-white p-6 sm:p-8 lg:order-first">
             <div>
               <label
                 htmlFor="nome-botao"
@@ -343,6 +385,7 @@ export default function CriarBotao() {
               </label>
               <input
                 id="nome-botao"
+                data-tour="criar-nome-botao"
                 type="text"
                 placeholder="Ex.: Água, Gato, Azul..."
                 value={nome}
@@ -363,6 +406,7 @@ export default function CriarBotao() {
 
               <select
                 id="categoria-botao"
+                data-tour="criar-categoria-botao"
                 value={categoriaSelecionada}
                 onChange={(e) => setCategoriaSelecionada(e.target.value)}
                 disabled={loading || carregandoCategorias || gravando}
@@ -385,7 +429,7 @@ export default function CriarBotao() {
               )}
             </div>
 
-            <div className="mt-7">
+            <div className="mt-7" data-tour="criar-imagem-botao">
               <p className="mb-3 font-semibold text-[#1F3F80]">
                 Imagem do botão
               </p>
@@ -436,7 +480,7 @@ export default function CriarBotao() {
               </label>
             </div>
 
-            <div className="mt-7">
+            <div className="mt-7" data-tour="criar-audio-botao">
               <h2 className="mb-3 font-semibold text-[#1F3F80]">
                 Áudio do botão
               </h2>
@@ -570,6 +614,7 @@ export default function CriarBotao() {
             <div className="mt-auto flex flex-wrap gap-3 pt-10">
               <button
                 type="submit"
+                data-tour="criar-salvar-botao"
                 disabled={loading || gravando || carregandoCategorias}
                 className="flex min-w-[170px] items-center justify-center gap-2 rounded-xl bg-[#365FB3] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F80] disabled:opacity-60"
               >
@@ -588,11 +633,14 @@ export default function CriarBotao() {
             </div>
           </section>
 
-          <aside className="h-fit rounded-3xl bg-[#CFE5F5] p-6 sm:p-8">
+          <aside
+            data-tour="criar-previa-botao"
+            className="order-first h-fit rounded-3xl border border-[#A8BED6]/60 bg-[#CFE5F5] p-6 shadow-sm sm:p-8 lg:order-last"
+          >
             <h2 className="text-xl font-bold text-[#1F3F80]">Prévia</h2>
 
             <div className="flex flex-col items-center gap-4 pt-6 pb-2">
-              <div className="flex aspect-[5/4] w-full max-w-[250px] items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-5">
+              <div className="flex aspect-[5/4] w-full max-w-[300px] items-center justify-center overflow-hidden rounded-2xl border border-[#A8BED6] bg-white p-5">
                 {previewImagem ? (
                   <img
                     src={previewImagem}
