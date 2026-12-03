@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiLogOut, FiUser, FiShield } from "react-icons/fi";
+import { FiLogOut, FiTrash2, FiUser, FiShield } from "react-icons/fi";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import TelaCarregando, { Spinner } from "../../components/Carregando";
@@ -476,31 +476,48 @@ export default function MinhaConta() {
 
             <div className="my-6 border-t border-[#A8BED6]" />
 
-            <button
-              type="button"
-              onClick={sair}
-              className="flex w-full items-center gap-3 rounded-xl border border-[#A8BED6] bg-white px-4 py-3 font-semibold text-[#365FB3] transition hover:bg-[#F8F5F3]"
-            >
-              <FiLogOut size={20} aria-hidden="true" />
-              Sair da conta
-            </button>
+            <section>
+              <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-[#617A98]">
+                Ações da conta
+              </h3>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={sair}
+                  className="group flex min-h-[128px] w-full flex-col items-start justify-between rounded-2xl border border-[#BCD0E2] bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#365FB3] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#365FB3]/20 sm:p-4"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8F0FF] text-[#365FB3] transition group-hover:bg-[#DCE8FF]">
+                    <FiLogOut size={20} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-bold leading-tight text-[#1F3F80] sm:text-base">
+                      Sair da conta
+                    </span>
+                    <span className="mt-1 block text-xs text-[#617A98]">
+                      Encerrar sessão
+                    </span>
+                  </span>
+                </button>
 
-            <div className="my-6 border-t border-[#A8BED6]" />
-
-            <h3 className="mb-2 font-bold text-[#1F3F80]">Excluir conta</h3>
-
-            <p className="mb-4 text-sm leading-relaxed text-[#1F3F80]">
-              Esta ação excluirá permanentemente sua conta e todos os perfis,
-              categorias e botões associados a ela.
-            </p>
-
-            <button
-              type="button"
-              onClick={pedirConfirmacaoExclusao}
-              className="w-full rounded-xl border border-red-300 bg-white px-4 py-3 font-semibold text-red-700 transition hover:bg-red-50"
-            >
-              Excluir minha conta
-            </button>
+                <button
+                  type="button"
+                  onClick={pedirConfirmacaoExclusao}
+                  className="group flex min-h-[128px] w-full flex-col items-start justify-between rounded-2xl border border-red-200 bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-red-400 hover:bg-red-50 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-200 sm:p-4"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600 transition group-hover:bg-red-100">
+                    <FiTrash2 size={20} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-bold leading-tight text-red-700 sm:text-base">
+                      Excluir conta
+                    </span>
+                    <span className="mt-1 block text-xs leading-snug text-red-600">
+                      Apagar conta e perfis
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </section>
           </aside>
         </div>
       </main>
