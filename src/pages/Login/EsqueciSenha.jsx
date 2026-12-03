@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import { Spinner } from "../../components/Carregando";
+import BotaoVoltar from "../../components/BotaoVoltar";
 import {
   classeRotulo,
   classeCampo,
   classeBotaoPrincipal,
-  classeLink,
 } from "../../components/TelaAcesso";
 
 export default function EsqueciSenha() {
@@ -56,9 +55,9 @@ export default function EsqueciSenha() {
           link para redefinir sua senha. Ele vale por 1 hora.
         </p>
 
-        <Link to="/" replace className={classeLink}>
-          ‹ Voltar para o login
-        </Link>
+        <div className="mt-6 flex justify-center">
+          <BotaoVoltar to="/" texto="Voltar para o login" replace />
+        </div>
       </>
     );
   }
@@ -100,11 +99,9 @@ export default function EsqueciSenha() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-[#1f3f80]/80">
-        <Link to="/" replace className={classeLink}>
-          ‹ Voltar para o login
-        </Link>
-      </p>
+      <div className="mt-6 flex justify-center">
+        <BotaoVoltar to="/" texto="Voltar para o login" replace />
+      </div>
     </>
   );
 }

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import TelaCarregando, { Spinner } from "../../components/Carregando";
+import BotaoVoltar from "../../components/BotaoVoltar";
 import papagaiandoImg from "../../assets/papagaiando.jpg";
 import { FiEye } from "react-icons/fi";
 
@@ -104,13 +105,7 @@ export default function CategoriasOcultas() {
       </header>
 
       <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
-        <button
-          type="button"
-          onClick={voltar}
-          className="mb-5 text-sm font-semibold text-[#365FB3] hover:underline"
-        >
-          ‹ Categorias
-        </button>
+        <BotaoVoltar texto="Categorias" onClick={voltar} className="mb-5" />
 
         <h1 className="mb-2 text-3xl font-bold text-[#1F3F80] sm:text-4xl">
           Categorias ocultas

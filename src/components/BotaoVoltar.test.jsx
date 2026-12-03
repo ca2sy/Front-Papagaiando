@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import BotaoVoltar from "./BotaoVoltar";
 
 describe("<BotaoVoltar />", () => {
@@ -30,5 +31,17 @@ describe("<BotaoVoltar />", () => {
     render(<BotaoVoltar disabled />);
 
     expect(screen.getByRole("button")).toBeDisabled();
+  });
+
+  it("renderiza como link quando recebe um destino", () => {
+    render(
+      <MemoryRouter>
+        <BotaoVoltar to="/login" texto="Voltar para o login" />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole("link", { name: /voltar para o login/i }),
+    ).toHaveAttribute("href", "/login");
   });
 });

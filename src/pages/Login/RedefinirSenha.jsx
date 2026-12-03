@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import { Spinner } from "../../components/Carregando";
+import BotaoVoltar from "../../components/BotaoVoltar";
 import {
   classeRotulo,
   classeCampo,
   classeBotaoPrincipal,
-  classeLink,
 } from "../../components/TelaAcesso";
 
 export default function RedefinirSenha() {
@@ -109,15 +109,20 @@ export default function RedefinirSenha() {
           sua senha.
         </p>
 
-        <Link to="/esqueci-senha" replace className={classeLink}>
-          ‹ Pedir novo link
-        </Link>
+        <BotaoVoltar
+          to="/esqueci-senha"
+          texto="Pedir novo link"
+          replace
+        />
       </>
     );
   }
 
   return (
     <>
+      <div className="mb-5">
+        <BotaoVoltar to="/" texto="Voltar para o login" replace />
+      </div>
       <h1 className="text-2xl font-semibold text-[#1f3f80]">
         Escolha uma nova senha
       </h1>

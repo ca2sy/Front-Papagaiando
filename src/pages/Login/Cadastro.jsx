@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import { Spinner } from "../../components/Carregando";
+import BotaoVoltar from "../../components/BotaoVoltar";
 import CampoSenha from "../../components/CampoSenha";
 import {
   classeRotulo,
   classeCampo,
   classeBotaoPrincipal,
-  classeLink,
 } from "../../components/TelaAcesso";
 
 export default function Cadastro() {
@@ -156,12 +156,10 @@ export default function Cadastro() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-[#1f3f80]/80">
-        Já tem uma conta?{" "}
-        <Link to="/" replace className={classeLink}>
-          Faça login
-        </Link>
-      </p>
+      <div className="mt-6 flex flex-col items-center gap-3 text-center text-[#1f3f80]/80">
+        <p>Já tem uma conta?</p>
+        <BotaoVoltar to="/" texto="Faça login" replace />
+      </div>
     </>
   );
 }

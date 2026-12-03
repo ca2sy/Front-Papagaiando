@@ -381,13 +381,7 @@ export default function BotoesPage() {
 
       <main className="mx-auto w-full max-w-7xl px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={handleVoltar}
-            className="text-sm font-semibold text-[#365FB3] hover:underline"
-          >
-            ‹ Categorias
-          </button>
+          <BotaoVoltar texto="Categorias" onClick={handleVoltar} />
 
           <button
             type="button"

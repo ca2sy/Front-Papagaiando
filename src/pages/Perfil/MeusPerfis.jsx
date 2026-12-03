@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import papagaiandoImg from "../../assets/papagaiando.jpg";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import TelaCarregando from "../../components/Carregando";
+import BotaoVoltar from "../../components/BotaoVoltar";
 import SenhaModal from "../../components/SenhaModal";
 import ConfirmModal from "../../components/ConfirmModal";
 import {
   FiUser,
   FiLogOut,
+  FiUsers,
   FiPlus,
   FiSettings,
   FiCheck,
@@ -39,8 +41,30 @@ export default function MeusPerfis() {
   const [erroExclusao, setErroExclusao] = useState("");
   const [gerenciando, setGerenciando] = useState(false);
   const [acaoProtegida, setAcaoProtegida] = useState(null);
+  const [opcoesAbertas, setOpcoesAbertas] = useState(false);
+  const opcoesRef = useRef(null);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!opcoesAbertas) return undefined;
+
+    const fecharAoClicarFora = (evento) => {
+      if (!opcoesRef.current?.contains(evento.target)) {
+        setOpcoesAbertas(false);
+      }
+    };
+    const fecharAoTeclar = (evento) => {
+      if (evento.key === "Escape") setOpcoesAbertas(false);
+    };
+
+    document.addEventListener("pointerdown", fecharAoClicarFora);
+    window.addEventListener("keydown", fecharAoTeclar);
+    return () => {
+      document.removeEventListener("pointerdown", fecharAoClicarFora);
+      window.removeEventListener("keydown", fecharAoTeclar);
+    };
+  }, [opcoesAbertas]);
 
   useEffect(() => {
     const fetchPerfis = async () => {
@@ -143,7 +167,7 @@ export default function MeusPerfis() {
 
   const pedirExclusao = (perfil) => {
     setErroExclusao("");
-    setAcaoProtegida({ tipo: "excluir-perfil", perfil });
+    setPerfilParaExcluir(perfil);
   };
 
   const confirmarAcaoProtegida = () => {
@@ -165,23 +189,13 @@ export default function MeusPerfis() {
       case "gerenciar-perfis":
         setGerenciando(true);
         break;
-      case "editar-perfil":
-        navigate(`/editar-perfil/${acao.perfil.id}`);
-        break;
-      case "excluir-perfil":
-        setPerfilParaExcluir(acao.perfil);
-        break;
       default:
         break;
     }
   };
 
   const abrirPerfil = (perfil) => {
-    if (gerenciando) {
-      setAcaoProtegida({ tipo: "editar-perfil", perfil });
-    } else {
-      navigate(`/perfil/${perfil.id}/categorias`);
-    }
+    navigate(`/perfil/${perfil.id}/categorias`);
   };
 
   return (
@@ -218,15 +232,68 @@ export default function MeusPerfis() {
       </header>
 
       <main className="mx-auto min-h-[calc(100dvh-64px)] w-full max-w-6xl px-5 pb-8 pt-8 sm:px-8">
-        <div className="mb-5 flex justify-end">
-          <button
-            type="button"
-            onClick={() => setAcaoProtegida({ tipo: "minha-conta" })}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#365FB3]/25 bg-white px-4 py-2.5 text-sm font-semibold text-[#365FB3] shadow-sm transition hover:bg-[#e2effa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3]"
-          >
-            <FiUser size={18} aria-hidden="true" />
-            Editar conta
-          </button>
+        <div className="mb-5 flex items-center justify-between gap-4">
+          {gerenciando ? (
+            <BotaoVoltar
+              texto="Voltar"
+              onClick={() => setGerenciando(false)}
+            />
+          ) : (
+            <span />
+          )}
+          <div ref={opcoesRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setOpcoesAbertas((abertas) => !abertas)}
+              aria-label="Abrir opções de gerenciamento"
+              aria-haspopup="menu"
+              aria-expanded={opcoesAbertas}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#365FB3]/25 bg-white text-[#365FB3] shadow-sm transition hover:bg-[#e2effa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3]"
+            >
+              <FiSettings size={21} aria-hidden="true" />
+            </button>
+
+            {opcoesAbertas && (
+              <div
+                role="menu"
+                aria-label="Opções de gerenciamento"
+                className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-[#D8E2EC] bg-white p-2 shadow-xl"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpcoesAbertas(false);
+                    if (gerenciando) {
+                      setGerenciando(false);
+                    } else {
+                      setAcaoProtegida({ tipo: "gerenciar-perfis" });
+                    }
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#1f3f80] transition hover:bg-[#eaf3fb]"
+                >
+                  {gerenciando ? (
+                    <FiCheck size={18} aria-hidden="true" />
+                  ) : (
+                    <FiUsers size={18} aria-hidden="true" />
+                  )}
+                  {gerenciando ? "Concluir gerenciamento" : "Gerenciar perfis"}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpcoesAbertas(false);
+                    setAcaoProtegida({ tipo: "minha-conta" });
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#1f3f80] transition hover:bg-[#eaf3fb]"
+                >
+                  <FiUser size={18} aria-hidden="true" />
+                  Gerenciar conta
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="mb-2">
@@ -235,10 +302,10 @@ export default function MeusPerfis() {
           </h1>
           <p className="text-sm text-[#607b92] sm:text-base">
             {gerenciando
-              ? "Selecione um perfil para editar ou excluir."
+              ? "Toque no lápis para editar um perfil ou escolha excluir. Voltar retorna à seleção de perfil."
               : perfis.length === 0
                 ? "Crie o primeiro perfil para começar."
-                : "Escolha um perfil para abrir seus favoritos e categorias."}
+                : "Escolha um perfil para entrar. Para editar, abra as opções de gerenciamento."}
           </p>
         </div>
 
@@ -247,37 +314,45 @@ export default function MeusPerfis() {
           {perfis.map((perfil) => (
             <li
               key={perfil.id}
-              className="flex min-h-56 flex-col items-center justify-between rounded-2xl border border-[#365FB3]/15 bg-white px-4 py-5 shadow-sm transition hover:border-[#365FB3]/50 hover:shadow-md"
+              className={`relative flex min-h-56 flex-col items-center justify-between rounded-2xl border border-[#365FB3]/15 bg-white px-4 py-5 shadow-sm ${
+                gerenciando
+                  ? ""
+                  : "transition hover:border-[#365FB3]/50 hover:shadow-md"
+              }`}
             >
-              <button
-                type="button"
-                onClick={() => abrirPerfil(perfil)}
-                className="flex w-full flex-1 flex-col items-center justify-center gap-3 rounded-xl focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3]"
-                aria-label={
-                  gerenciando
-                    ? `Editar perfil ${perfil.nome}`
-                    : `Entrar no perfil ${perfil.nome}`
-                }
-              >
-                <Avatar perfil={perfil} />
-
-                <span className="max-w-full truncate text-center text-lg font-semibold text-[#1f3f80]">
-                  {perfil.nome}
-                </span>
-              </button>
-
-              <div className="mt-3 flex items-center justify-center gap-4">
+              {gerenciando ? (
+                <div className="flex w-full flex-1 flex-col items-center justify-center gap-3">
+                  <Avatar perfil={perfil} />
+                  <span className="max-w-full truncate text-center text-lg font-semibold text-[#1f3f80]">
+                    {perfil.nome}
+                  </span>
+                </div>
+              ) : (
                 <button
                   type="button"
-                  onClick={() =>
-                    setAcaoProtegida({ tipo: "editar-perfil", perfil })
-                  }
-                  className="text-sm font-semibold text-[#365FB3] hover:underline"
+                  onClick={() => abrirPerfil(perfil)}
+                  className="flex w-full flex-1 flex-col items-center justify-center gap-3 rounded-xl focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3]"
+                  aria-label={`Entrar no perfil ${perfil.nome}`}
                 >
-                  Editar perfil
+                  <Avatar perfil={perfil} />
+                  <span className="max-w-full truncate text-center text-lg font-semibold text-[#1f3f80]">
+                    {perfil.nome}
+                  </span>
                 </button>
-
-                {gerenciando && (
+              )}
+              {gerenciando && (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/editar-perfil/${perfil.id}`)}
+                  className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#365FB3]/25 bg-white text-[#365FB3] shadow-sm transition hover:bg-[#e2effa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3]"
+                  aria-label={`Editar perfil ${perfil.nome}`}
+                  title={`Editar perfil ${perfil.nome}`}
+                >
+                  <FiEdit2 size={18} aria-hidden="true" />
+                </button>
+              )}
+              {gerenciando && (
+                <div className="mt-3 flex items-center justify-center">
                   <button
                     type="button"
                     onClick={() => pedirExclusao(perfil)}
@@ -287,8 +362,8 @@ export default function MeusPerfis() {
                     <FiTrash2 size={16} />
                     Excluir
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </li>
           ))}
 
@@ -309,26 +384,9 @@ export default function MeusPerfis() {
 
         {/* Gerenciamento dos perfis */}
         {perfis.length > 0 && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm text-[#607b92]">
-              {perfis.length} de {LIMITE_PERFIS} perfis
-            </p>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (gerenciando) {
-                  setGerenciando(false);
-                } else {
-                  setAcaoProtegida({ tipo: "gerenciar-perfis" });
-                }
-              }}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#365FB3]/30 bg-white px-4 py-2 text-sm font-semibold text-[#365FB3] transition hover:bg-[#e2effa]"
-            >
-              {gerenciando ? <FiCheck size={18} /> : <FiSettings size={18} />}
-              {gerenciando ? "Concluir" : "Gerenciar perfis"}
-            </button>
-          </div>
+          <p className="mt-2 text-sm text-[#607b92]">
+            {perfis.length} de {LIMITE_PERFIS} perfis
+          </p>
         )}
       </main>
 

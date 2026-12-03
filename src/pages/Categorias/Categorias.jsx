@@ -15,6 +15,7 @@ import { confirmar } from "../../components/confirmar";
 import { useModoEdicao } from "../../services/navegacao";
 import { useAudioPlayback } from "../../hooks/useAudioPlayback";
 import TutorialGuiado from "../../components/TutorialGuiado";
+import BotaoVoltar from "../../components/BotaoVoltar";
 import {
   lerFavoritos,
   ouvirFavoritos,
@@ -407,13 +408,11 @@ export default function CategoriasPage() {
       />
 
       <main className="mx-auto w-full px-5 pb-16 pt-8 font-['Poppins'] sm:px-8 sm:pt-10">
-        <button
-          type="button"
+        <BotaoVoltar
+          texto="Trocar perfil"
           onClick={() => navigate("/meus-perfis")}
-          className="mb-5 text-sm font-semibold text-[#365FB3] hover:underline"
-        >
-          ‹ Trocar perfil
-        </button>
+          className="mb-5"
+        />
 
         <h1 className="mb-7 text-3xl font-bold text-[#1F3F80] sm:text-4xl">
           Comunicação

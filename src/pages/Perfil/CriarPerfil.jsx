@@ -105,13 +105,11 @@ export default function CriarPerfil() {
       </header>
 
       <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
-        <button
-          type="button"
+        <BotaoVoltar
+          texto="Gerenciar perfis"
           onClick={voltar}
-          className="mb-5 text-sm font-semibold text-[#365FB3] hover:underline"
-        >
-          ‹ Gerenciar perfis
-        </button>
+          className="mb-5"
+        />
 
         <h1 className="mb-8 text-3xl font-bold text-[#1F3F80] sm:text-4xl">
           Criar perfil

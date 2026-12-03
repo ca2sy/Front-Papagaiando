@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { supabase } from "../../services/supabase";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { Spinner } from "../../components/Carregando";
@@ -30,7 +30,11 @@ export default function CriarBotao() {
   const intervaloRef = useRef(null);
 
   const { perfilId } = useParams();
-  const voltar = useVoltar(`/perfil/${perfilId}/categorias`);
+  const location = useLocation();
+  const destinoPadrao = location.state?.categoriaId
+    ? `/perfil/${perfilId}/categoria/${location.state.categoriaId}`
+    : `/perfil/${perfilId}/categorias`;
+  const voltar = useVoltar(destinoPadrao);
 
   // Carregar categorias do perfil
   useEffect(() => {
@@ -315,14 +319,11 @@ export default function CriarBotao() {
       </header>
 
       <main className="mx-auto w-full px-5 pb-12 pt-8 sm:px-8 sm:pt-10">
-        <button
-          type="button"
+        <BotaoVoltar
           onClick={handleVoltar}
           disabled={loading || gravando}
-          className="mb-5 text-sm font-semibold text-[#365FB3] hover:underline disabled:opacity-60"
-        >
-          ‹ Voltar
-        </button>
+          className="mb-5"
+        />
 
         <h1 className="mb-8 text-3xl font-bold text-[#1F3F80] sm:text-4xl">
           Criar botão
