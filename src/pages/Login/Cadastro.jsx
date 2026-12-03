@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
 import { Spinner } from "../../components/Carregando";
+import { iniciarSessao } from "../../services/auth";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import CampoSenha from "../../components/CampoSenha";
 import {
@@ -42,6 +43,7 @@ export default function Cadastro() {
 
     if (enviando) return;
     setEnviando(true);
+    let cadastroRealizado = false;
 
     try {
       const response = await fetch(`${API_BASE_URL}/usuarios`, {
@@ -50,19 +52,61 @@ export default function Cadastro() {
         body: JSON.stringify(payload),
       });
 
-      if (response.ok) {
-        aviso("Cadastro realizado com sucesso! Agora é só entrar.", "sucesso");
-        navigate("/", { replace: true });
-      } else {
+      if (!response.ok) {
         const mensagem = await getApiError(
           response,
           "Não foi possível realizar o cadastro.",
         );
         aviso("Erro ao cadastrar: " + mensagem, "erro");
+        return;
       }
+
+      cadastroRealizado = true;
+
+      const respostaLogin = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: payload.email,
+          senha: payload.senha,
+        }),
+      });
+
+      if (!respostaLogin.ok) {
+        const mensagem = await getApiError(
+          respostaLogin,
+          "Não foi possível iniciar a sessão automaticamente.",
+        );
+        aviso(
+          `Conta criada, mas não foi possível entrar automaticamente. ${mensagem}`,
+          "erro",
+        );
+        navigate("/", {
+          replace: true,
+          state: { email: payload.email },
+        });
+        return;
+      }
+
+      const usuario = await respostaLogin.json();
+      iniciarSessao(usuario);
+      aviso(`Bem-vindo, ${usuario.nome}!`, "sucesso");
+      navigate("/meus-perfis", { replace: true });
     } catch (error) {
-      console.error("Erro ao cadastrar:", error);
-      aviso("Não foi possível realizar o cadastro. Tente novamente.", "erro");
+      console.error("Erro no cadastro ou login automático:", error);
+
+      if (cadastroRealizado) {
+        aviso(
+          "Conta criada, mas não foi possível entrar automaticamente. Faça login com seus dados.",
+          "erro",
+        );
+        navigate("/", {
+          replace: true,
+          state: { email: payload.email },
+        });
+      } else {
+        aviso("Não foi possível realizar o cadastro. Tente novamente.", "erro");
+      }
     } finally {
       setEnviando(false);
     }

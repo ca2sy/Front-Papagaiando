@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { API_BASE_URL, getApiError } from "../../services/api";
 import { aviso } from "../../components/Aviso";
-import { limparCache } from "../../services/cache";
 import { Spinner } from "../../components/Carregando";
+import { iniciarSessao } from "../../services/auth";
 import CampoSenha from "../../components/CampoSenha";
 import {
   classeRotulo,
@@ -13,7 +13,11 @@ import {
 } from "../../components/TelaAcesso";
 
 export default function Login() {
-  const [form, setForm] = useState({ email: "", senha: "" });
+  const location = useLocation();
+  const [form, setForm] = useState({
+    email: location.state?.email ?? "",
+    senha: "",
+  });
   const [enviando, setEnviando] = useState(false);
   const navigate = useNavigate();
 
@@ -45,9 +49,7 @@ export default function Login() {
       }
 
       const data = await response.json();
-      limparCache();
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.userId);
+      iniciarSessao(data);
       aviso(`Bem-vindo, ${data.nome}!`, "sucesso");
 
       navigate("/meus-perfis", { replace: true });
