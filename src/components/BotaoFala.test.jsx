@@ -49,10 +49,16 @@ describe("<BotaoFala />", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("salva o favorito no backend antes de atualizar o coração", async () => {
+  it("atualiza o coração imediatamente sem aguardar o backend", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
-    const fetchApi = vi.fn().mockResolvedValue({ ok: true, status: 204 });
+    const concluirRequisicoes = [];
+    const fetchApi = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          concluirRequisicoes.push(resolve);
+        }),
+    );
     vi.stubGlobal("fetch", fetchApi);
 
     render(
@@ -66,12 +72,29 @@ describe("<BotaoFala />", () => {
 
     await user.click(screen.getByRole("button", { name: "Favoritar Água" }));
 
-    await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "Tirar Água dos favoritos" }),
-      ).toHaveAttribute("aria-pressed", "true");
+    const botaoFavorito = screen.getByRole("button", {
+      name: "Tirar Água dos favoritos",
     });
+    expect(botaoFavorito).toHaveAttribute("aria-pressed", "true");
+    expect(botaoFavorito).not.toBeDisabled();
+    expect(botaoFavorito).toHaveAttribute("aria-busy", "true");
+    await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(1));
     expect(fetchApi.mock.calls[0][1].method).toBe("PUT");
     expect(onClick).not.toHaveBeenCalled();
+
+    await user.click(botaoFavorito);
+    const botaoDesfavoritado = screen.getByRole("button", {
+      name: "Favoritar Água",
+    });
+    expect(botaoDesfavoritado).toHaveAttribute("aria-pressed", "false");
+    expect(botaoDesfavoritado).not.toBeDisabled();
+
+    concluirRequisicoes[0]({ ok: true, status: 204 });
+    await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(2));
+    expect(fetchApi.mock.calls[1][1].method).toBe("DELETE");
+    concluirRequisicoes[1]({ ok: true, status: 204 });
+    await waitFor(() =>
+      expect(botaoDesfavoritado).toHaveAttribute("aria-busy", "false"),
+    );
   });
 });

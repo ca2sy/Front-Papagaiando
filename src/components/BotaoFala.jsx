@@ -26,7 +26,7 @@ export default function BotaoFala({
   const [favoritado, setFavoritado] = useState(() =>
     ehFavorito(perfilId, botao.id),
   );
-  const [salvandoFavorito, setSalvandoFavorito] = useState(false);
+  const [favoritosPendentes, setFavoritosPendentes] = useState(0);
 
   // Mantém o coração certo se o favorito mudar em outro lugar da tela
   useEffect(() => {
@@ -35,24 +35,19 @@ export default function BotaoFala({
     return ouvirFavoritos(atualizar);
   }, [perfilId, botao.id]);
 
-  const toggleFavorito = async (e) => {
+  const toggleFavorito = (e) => {
     e.stopPropagation();
-    if (salvandoFavorito || favoritosCarregando) return;
+    if (favoritosCarregando) return;
 
-    setSalvandoFavorito(true);
-    try {
-      const ficouFavoritado = await alternarFavorito(
-        perfilId,
-        botao,
-        categoriaId,
-      );
-      setFavoritado(ficouFavoritado);
-    } catch (error) {
-      console.error("Erro ao atualizar favorito:", error);
-      aviso(error.message || "Não foi possível atualizar o favorito.", "erro");
-    } finally {
-      setSalvandoFavorito(false);
-    }
+    setFavoritosPendentes((pendentes) => pendentes + 1);
+    alternarFavorito(perfilId, botao, categoriaId)
+      .catch((error) => {
+        console.error("Erro ao atualizar favorito:", error);
+        aviso(error.message || "Não foi possível atualizar o favorito.", "erro");
+      })
+      .finally(() => {
+        setFavoritosPendentes((pendentes) => Math.max(0, pendentes - 1));
+      });
   };
 
   return (
@@ -130,8 +125,8 @@ export default function BotaoFala({
                 : `Favoritar ${botao.nome}`
             }
             aria-pressed={favoritado}
-            aria-busy={salvandoFavorito || favoritosCarregando}
-            disabled={salvandoFavorito || favoritosCarregando}
+            aria-busy={favoritosPendentes > 0 || favoritosCarregando}
+            disabled={favoritosCarregando}
             className="ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pink-500 text-lg transition-transform hover:scale-110"
           >
             {favoritado ? <FaHeart /> : <FaRegHeart />}

@@ -5,6 +5,7 @@ const chave = (perfilId) => `favoritos:${perfilId}`;
 const chaveMigracao = (perfilId) => `favoritos:migrados:${perfilId}`;
 const mesmoId = (a, b) => String(a) === String(b);
 const filasPorPerfil = new Map();
+const versoesPorFavorito = new Map();
 
 function enfileirar(perfilId, operacao) {
   const id = String(perfilId);
@@ -15,6 +16,14 @@ function enfileirar(perfilId, operacao) {
   return atual.finally(() => {
     if (filasPorPerfil.get(id) === atual) filasPorPerfil.delete(id);
   });
+}
+
+function chaveVersaoFavorito(perfilId, botaoId) {
+  return JSON.stringify([String(perfilId), String(botaoId)]);
+}
+
+function ehUltimaAlteracao(chaveVersao, versao) {
+  return versoesPorFavorito.get(chaveVersao) === versao;
 }
 
 function obterToken() {
@@ -178,32 +187,70 @@ export function invalidarCacheFavoritos(perfilId) {
   }
 }
 
-// Adiciona ou remove no servidor e no cache. Devolve true se ficou favoritado.
+// Atualiza o cache imediatamente e sincroniza a alteração com o servidor.
 export function alternarFavorito(perfilId, botao, categoriaId) {
   if (!perfilId) {
     return Promise.reject(new Error("Não foi possível identificar o perfil."));
   }
 
+  const lista = lerFavoritos(perfilId);
+  const botaoAnterior = lista.find((item) => mesmoId(item.id, botao.id));
+  const ficouFavoritado = !botaoAnterior;
+  const listaAtualizada = ficouFavoritado
+    ? [
+        ...lista,
+        { ...botao, categoriaId: botao.categoriaId ?? categoriaId ?? null },
+      ]
+    : lista.filter((item) => !mesmoId(item.id, botao.id));
+  const chaveVersao = chaveVersaoFavorito(perfilId, botao.id);
+  const versao = (versoesPorFavorito.get(chaveVersao) || 0) + 1;
+  const metodo = ficouFavoritado ? "PUT" : "DELETE";
+
+  versoesPorFavorito.set(chaveVersao, versao);
+  salvarFavoritos(perfilId, listaAtualizada);
+
   return enfileirar(perfilId, async () => {
     const token = obterToken();
-    const lista = lerFavoritos(perfilId);
+    await enviarFavorito(perfilId, botao.id, token, metodo);
+    return ficouFavoritado;
+  })
+    .catch(async (error) => {
+      if (!ehUltimaAlteracao(chaveVersao, versao)) return ficouFavoritado;
 
-    if (lista.some((item) => mesmoId(item.id, botao.id))) {
-      await enviarFavorito(perfilId, botao.id, token, "DELETE");
-      salvarFavoritos(
-        perfilId,
-        lista.filter((item) => !mesmoId(item.id, botao.id)),
-      );
-      return false;
-    }
+      try {
+        const favoritosNoServidor = await buscarNoServidor(
+          perfilId,
+          obterToken(),
+        );
+        if (!ehUltimaAlteracao(chaveVersao, versao)) return ficouFavoritado;
 
-    await enviarFavorito(perfilId, botao.id, token, "PUT");
-    salvarFavoritos(perfilId, [
-      ...lista,
-      { ...botao, categoriaId: botao.categoriaId ?? categoriaId ?? null },
-    ]);
-    return true;
-  });
+        salvarFavoritos(perfilId, favoritosNoServidor);
+        const estadoNoServidor = favoritosNoServidor.some((item) =>
+          mesmoId(item.id, botao.id),
+        );
+        if (estadoNoServidor === ficouFavoritado) return ficouFavoritado;
+      } catch (erroSincronizacao) {
+        console.error(
+          "Erro ao reconciliar favoritos após falha na atualização:",
+          erroSincronizacao,
+        );
+
+        if (ehUltimaAlteracao(chaveVersao, versao)) {
+          const atuais = lerFavoritos(perfilId).filter(
+            (item) => !mesmoId(item.id, botao.id),
+          );
+          if (botaoAnterior) atuais.push(botaoAnterior);
+          salvarFavoritos(perfilId, atuais);
+        }
+      }
+
+      throw error;
+    })
+    .finally(() => {
+      if (ehUltimaAlteracao(chaveVersao, versao)) {
+        versoesPorFavorito.delete(chaveVersao);
+      }
+    });
 }
 
 // Botão editado: atualiza nome/imagem/áudio do favorito

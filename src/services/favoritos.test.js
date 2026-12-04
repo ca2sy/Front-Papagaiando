@@ -86,20 +86,30 @@ describe("favoritos", () => {
     expect(fetchApi.mock.calls[1][1].method).toBe("PUT");
   });
 
-  it("atualiza o cache apenas após salvar ou remover no backend", async () => {
+  it("atualiza o cache imediatamente e sincroniza as alterações com o backend", async () => {
     localStorage.setItem("favoritos:migrados:perfil-1", "sim");
-    const fetchApi = vi
-      .fn()
-      .mockResolvedValue(resposta(undefined, 204));
+    const respostas = [];
+    const fetchApi = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          respostas.push(resolve);
+        }),
+    );
     vi.stubGlobal("fetch", fetchApi);
 
-    expect(await alternarFavorito("perfil-1", botao)).toBe(true);
+    const favoritando = alternarFavorito("perfil-1", botao);
     expect(lerFavoritos("perfil-1")).toEqual([botao]);
+    await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(1));
     expect(fetchApi.mock.calls[0][1].method).toBe("PUT");
+    respostas[0](resposta(undefined, 204));
+    expect(await favoritando).toBe(true);
 
-    expect(await alternarFavorito("perfil-1", botao)).toBe(false);
+    const removendo = alternarFavorito("perfil-1", botao);
     expect(lerFavoritos("perfil-1")).toEqual([]);
+    await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(2));
     expect(fetchApi.mock.calls[1][1].method).toBe("DELETE");
+    respostas[1](resposta(undefined, 204));
+    expect(await removendo).toBe(false);
     expect(fetchApi).toHaveBeenCalledWith(
       `${API_BASE_URL}/perfis/perfil-1/favoritos/botao-1`,
       expect.any(Object),
@@ -107,7 +117,13 @@ describe("favoritos", () => {
   });
 
   it("preserva o cache se o backend rejeitar a alteração", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(resposta({}, 500)));
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(resposta({}, 500))
+        .mockResolvedValueOnce(resposta([])),
+    );
 
     await expect(alternarFavorito("perfil-1", botao)).rejects.toThrow();
     expect(lerFavoritos("perfil-1")).toEqual([]);
