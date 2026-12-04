@@ -1,6 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FiHelpCircle } from "react-icons/fi";
+import { API_BASE_URL, getApiError } from "../services/api";
+import { aviso } from "./Aviso";
+
+function lerSinalLocal(chave) {
+  try {
+    return localStorage.getItem(chave);
+  } catch (error) {
+    console.error("Erro ao consultar o cache do tutorial:", error);
+    aviso("Não foi possível consultar o estado salvo do tutorial.", "erro");
+    return null;
+  }
+}
+
+function salvarSinalLocal(chave, primeiraVez) {
+  try {
+    localStorage.setItem(chave, primeiraVez ? "primeira-vez" : "ja-visitado");
+  } catch (error) {
+    console.error("Erro ao salvar o cache do tutorial:", error);
+    aviso(
+      "Não foi possível salvar o estado do tutorial neste dispositivo.",
+      "erro",
+    );
+  }
+}
 
 function posicionarBalao(foco, largura, altura) {
   const margem = 16;
@@ -53,11 +77,10 @@ export default function TutorialGuiado({
   perfilId,
   contexto,
   passos,
-  versao,
   modoManual = false,
 }) {
-  const storageKey = perfilId
-    ? `tutorial:${perfilId}:${contexto}${versao ? `:v${versao}` : ""}`
+  const cacheKey = perfilId
+    ? `tutorial:entrada:${encodeURIComponent(perfilId)}:${encodeURIComponent(contexto)}`
     : null;
   const [aberto, setAberto] = useState(false);
   const [passosAtuais, setPassosAtuais] = useState([]);
@@ -88,15 +111,65 @@ export default function TutorialGuiado({
   }, []);
 
   useEffect(() => {
-    if (modoManual || !storageKey) return;
+    if (modoManual || !perfilId || !cacheKey) return undefined;
 
-    if (localStorage.getItem(storageKey) === "concluido") {
-      setAberto(false);
-      return;
+    const sinalLocal = lerSinalLocal(cacheKey);
+    if (sinalLocal === "primeira-vez" || sinalLocal === "ja-visitado") {
+      return undefined;
     }
 
-    abrir();
-  }, [abrir, modoManual, storageKey]);
+    const token = localStorage.getItem("token");
+    if (!token) {
+      aviso("Não foi possível verificar se este tutorial já foi exibido.", "erro");
+      return undefined;
+    }
+
+    let cancelado = false;
+    const verificarPrimeiraEntrada = async () => {
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/perfis/${encodeURIComponent(perfilId)}/tutoriais/${encodeURIComponent(contexto)}/entrada`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            await getApiError(
+              response,
+              "Não foi possível verificar se este tutorial já foi exibido.",
+            ),
+          );
+        }
+
+        const resultado = await response.json();
+        if (typeof resultado?.primeiraVez !== "boolean") {
+          throw new Error("Resposta inválida ao verificar o tutorial.");
+        }
+
+        salvarSinalLocal(cacheKey, resultado.primeiraVez);
+
+        if (!cancelado && resultado.primeiraVez) abrir();
+      } catch (error) {
+        if (cancelado) return;
+        console.error("Erro ao verificar a primeira entrada do tutorial:", error);
+        aviso(
+          error.message ||
+            "Não foi possível verificar se este tutorial já foi exibido.",
+          "erro",
+        );
+      }
+    };
+
+    verificarPrimeiraEntrada();
+    return () => {
+      cancelado = true;
+    };
+  }, [abrir, cacheKey, contexto, modoManual, perfilId]);
 
   useEffect(() => {
     if (!aberto) {
@@ -171,7 +244,6 @@ export default function TutorialGuiado({
   }, [aberto, fecharMenuDoTutorial, indice, passosAtuais]);
 
   const concluir = () => {
-    if (storageKey) localStorage.setItem(storageKey, "concluido");
     fecharMenuDoTutorial();
     setAberto(false);
   };

@@ -17,6 +17,7 @@ import ConfirmModal from "../../components/ConfirmModal";
 import { confirmar } from "../../components/confirmar";
 import { useModoEdicao } from "../../services/navegacao";
 import {
+  carregarFavoritos,
   atualizarFavorito,
   ehFavorito,
   removerFavorito,
@@ -89,6 +90,7 @@ export default function BotoesPage() {
   const [excluindo, setExcluindo] = useState(false);
   const [erroExclusao, setErroExclusao] = useState("");
   const [totalOcultos, setTotalOcultos] = useState(0);
+  const [favoritosCarregando, setFavoritosCarregando] = useState(true);
 
   const navigate = useNavigate();
   const [editando, setEditando] = useModoEdicao();
@@ -182,6 +184,41 @@ export default function BotoesPage() {
   useEffect(() => {
     carregarDados();
   }, [carregarDados]);
+
+  useEffect(() => {
+    let ativo = true;
+    setFavoritosCarregando(true);
+
+    if (!perfilId || !localStorage.getItem("token")) {
+      setFavoritosCarregando(false);
+      return () => {
+        ativo = false;
+      };
+    }
+
+    carregarFavoritos(perfilId, (error) => {
+      if (!ativo) return;
+      aviso(
+        error.message || "Não foi possível sincronizar os favoritos.",
+        "erro",
+      );
+    })
+      .catch((error) => {
+        if (!ativo) return;
+        console.error("Erro ao carregar favoritos:", error);
+        aviso(
+          error.message || "Não foi possível carregar os favoritos.",
+          "erro",
+        );
+      })
+      .finally(() => {
+        if (ativo) setFavoritosCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [perfilId]);
 
   const restaurarBotao = async (botao) => {
     const ok = await confirmar({
@@ -373,7 +410,6 @@ export default function BotoesPage() {
           <TutorialGuiado
             perfilId={perfilId}
             contexto="botoes"
-            versao={3}
             passos={PASSOS_TUTORIAL}
           />
         }
@@ -445,6 +481,7 @@ export default function BotoesPage() {
                   reproduzindo={audioPlayback.reproduzindoId === botao.id}
                   carregandoAudio={audioPlayback.carregandoId === botao.id}
                   audioOcupado={audioPlayback.audioOcupado}
+                  favoritosCarregando={favoritosCarregando}
                   dataTour={index === 0 ? "primeiro-botao" : undefined}
                   dataTourFavorito={
                     botao.id === botaoParaDemonstrarFavorito?.id

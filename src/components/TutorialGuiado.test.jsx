@@ -1,7 +1,8 @@
-import { describe, expect, it, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import TutorialGuiado from "./TutorialGuiado";
+import { API_BASE_URL } from "../services/api";
 
 const passos = [
   {
@@ -11,80 +12,106 @@ const passos = [
   },
 ];
 
+function respostaPrimeiraVez(primeiraVez) {
+  return {
+    ok: true,
+    json: async () => ({ primeiraVez }),
+  };
+}
+
 describe("<TutorialGuiado />", () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem("token", "sessao-valida");
     document.body.innerHTML = '<div data-tour="menu-perfil"></div>';
   });
 
-  it("abre na primeira visita, memoriza a conclusão e permite rever", async () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("abre apenas quando o backend sinaliza a primeira entrada", async () => {
     const user = userEvent.setup();
+    const fetchApi = vi
+      .fn()
+      .mockResolvedValueOnce(respostaPrimeiraVez(true))
+      .mockResolvedValueOnce(respostaPrimeiraVez(false));
+    vi.stubGlobal("fetch", fetchApi);
     const props = { perfilId: "perfil-1", contexto: "categorias", passos };
-    const { rerender } = render(<TutorialGuiado {...props} />);
+    const { unmount } = render(<TutorialGuiado {...props} />);
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("Menu do perfil")).toBeInTheDocument();
+    expect(fetchApi).toHaveBeenCalledWith(
+      `${API_BASE_URL}/perfis/perfil-1/tutoriais/categorias/entrada`,
+      expect.objectContaining({
+        method: "POST",
+        headers: { Authorization: "Bearer sessao-valida" },
+      }),
+    );
 
     await user.click(screen.getByRole("button", { name: "Pular tutorial" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    rerender(<TutorialGuiado {...props} />);
+    expect(localStorage.getItem("tutorial:entrada:perfil-1:categorias")).toBe(
+      "primeira-vez",
+    );
+    unmount();
+    render(<TutorialGuiado {...props} />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(fetchApi).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole("button", { name: "Abrir tutorial" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("mostra o guia novamente para outro perfil", async () => {
-    localStorage.setItem("tutorial:perfil-1:categorias", "concluido");
-    const { rerender } = render(
+  it("não abre automaticamente quando o backend já registrou a entrada", async () => {
+    const fetchApi = vi.fn().mockResolvedValue(respostaPrimeiraVez(false));
+    vi.stubGlobal("fetch", fetchApi);
+    const props = {
+      perfilId: "perfil-2",
+      contexto: "botoes",
+      passos,
+    };
+    const { unmount } = render(
       <TutorialGuiado
-        perfilId="perfil-1"
-        contexto="categorias"
-        passos={passos}
+        {...props}
       />,
     );
 
+    await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-
-    rerender(
-      <TutorialGuiado
-        perfilId="perfil-2"
-        contexto="categorias"
-        passos={passos}
-      />,
+    expect(fetchApi).toHaveBeenCalledWith(
+      `${API_BASE_URL}/perfis/perfil-2/tutoriais/botoes/entrada`,
+      expect.any(Object),
     );
-
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
-  });
-
-  it("reabre automaticamente quando a versão do tutorial muda", async () => {
-    localStorage.setItem("tutorial:perfil-4:botoes", "concluido");
-    const passosNovos = [
-      {
-        alvo: "favorito",
-        titulo: "Favoritar um botão",
-        descricao: "Toque no coração para salvar.",
-      },
-    ];
-    const favorito = document.createElement("button");
-    favorito.dataset.tour = "favorito";
-    document.body.append(favorito);
+    expect(localStorage.getItem("tutorial:entrada:perfil-2:botoes")).toBe(
+      "ja-visitado",
+    );
+    unmount();
+    const sameProfile = render(<TutorialGuiado {...props} />);
+    expect(fetchApi).toHaveBeenCalledTimes(1);
+    sameProfile.unmount();
 
     render(
       <TutorialGuiado
-        perfilId="perfil-4"
+        perfilId="perfil-3"
         contexto="botoes"
-        versao={2}
-        passos={passosNovos}
+        passos={passos}
       />,
     );
 
-    expect(await screen.findByText("Favoritar um botão")).toBeInTheDocument();
+    await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(2));
+    expect(fetchApi).toHaveBeenLastCalledWith(
+      `${API_BASE_URL}/perfis/perfil-3/tutoriais/botoes/entrada`,
+      expect.any(Object),
+    );
   });
 
   it("só inicia ao clicar no botão no modo manual", async () => {
     const user = userEvent.setup();
+    const fetchApi = vi.fn();
+    vi.stubGlobal("fetch", fetchApi);
     render(
       <TutorialGuiado
         perfilId="perfil-5"
@@ -102,10 +129,15 @@ describe("<TutorialGuiado />", () => {
     await user.click(botao);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("Menu do perfil")).toBeInTheDocument();
+    expect(fetchApi).not.toHaveBeenCalled();
   });
 
   it("abre o menu antes de destacar uma opção", async () => {
     const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(respostaPrimeiraVez(true)),
+    );
     document.body.innerHTML = "";
     const menu = document.createElement("button");
     menu.dataset.tour = "menu-perfil";

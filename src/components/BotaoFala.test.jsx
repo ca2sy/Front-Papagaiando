@@ -1,9 +1,18 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import BotaoFala from "./BotaoFala";
 
 describe("<BotaoFala />", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem("token", "sessao-valida");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   const botao = {
     id: 1,
     nome: "Água",
@@ -37,6 +46,32 @@ describe("<BotaoFala />", () => {
     expect(botaoDeAudio).toBeDisabled();
 
     await user.click(botaoDeAudio);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("salva o favorito no backend antes de atualizar o coração", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const fetchApi = vi.fn().mockResolvedValue({ ok: true, status: 204 });
+    vi.stubGlobal("fetch", fetchApi);
+
+    render(
+      <BotaoFala
+        botao={botao}
+        perfilId="perfil-1"
+        categoriaId="categoria-1"
+        onClick={onClick}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Favoritar Água" }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Tirar Água dos favoritos" }),
+      ).toHaveAttribute("aria-pressed", "true");
+    });
+    expect(fetchApi.mock.calls[0][1].method).toBe("PUT");
     expect(onClick).not.toHaveBeenCalled();
   });
 });

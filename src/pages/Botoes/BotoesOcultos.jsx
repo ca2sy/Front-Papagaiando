@@ -6,6 +6,7 @@ import TelaCarregando, { Spinner } from "../../components/Carregando";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import papagaiandoImg from "../../assets/papagaiando.jpg";
 import { FiEye } from "react-icons/fi";
+import { invalidarCacheFavoritos } from "../../services/favoritos";
 
 export default function BotoesOcultos() {
   const { perfilId, categoriaId } = useParams();
@@ -73,6 +74,7 @@ export default function BotoesOcultos() {
         );
       }
 
+      invalidarCacheFavoritos(perfilId);
       setBotoes((anteriores) =>
         anteriores.filter((item) => item.id !== botao.id),
       );

@@ -17,6 +17,7 @@ import { useAudioPlayback } from "../../hooks/useAudioPlayback";
 import TutorialGuiado from "../../components/TutorialGuiado";
 import BotaoVoltar from "../../components/BotaoVoltar";
 import {
+  carregarFavoritos,
   lerFavoritos,
   ouvirFavoritos,
   sincronizarFavoritosDasCategorias,
@@ -95,6 +96,7 @@ export default function CategoriasPage() {
     () => lerCache(chaveCategorias) || [],
   );
   const [favoritos, setFavoritos] = useState(() => lerFavoritos(perfilId));
+  const [favoritosCarregando, setFavoritosCarregando] = useState(true);
   const audioPlayback = useAudioPlayback(favoritos);
   const [loading, setLoading] = useState(() => !lerCache(chaveCategorias));
   const [perfil, setPerfil] = useState(() => lerCache(chavePerfil));
@@ -210,6 +212,44 @@ export default function CategoriasPage() {
     const atualizarFavoritos = () => setFavoritos(lerFavoritos(perfilId));
     atualizarFavoritos();
     return ouvirFavoritos(atualizarFavoritos);
+  }, [perfilId]);
+
+  useEffect(() => {
+    let ativo = true;
+    setFavoritosCarregando(true);
+
+    if (!perfilId || !localStorage.getItem("token")) {
+      setFavoritosCarregando(false);
+      return () => {
+        ativo = false;
+      };
+    }
+
+    carregarFavoritos(perfilId, (error) => {
+      if (!ativo) return;
+      aviso(
+        error.message || "Não foi possível sincronizar os favoritos.",
+        "erro",
+      );
+    })
+      .then((dados) => {
+        if (ativo) setFavoritos(dados);
+      })
+      .catch((error) => {
+        if (!ativo) return;
+        console.error("Erro ao carregar favoritos:", error);
+        aviso(
+          error.message || "Não foi possível carregar os favoritos.",
+          "erro",
+        );
+      })
+      .finally(() => {
+        if (ativo) setFavoritosCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
   }, [perfilId]);
 
   const handleMenuClick = (acao) => {
@@ -401,7 +441,6 @@ export default function CategoriasPage() {
           <TutorialGuiado
             perfilId={perfilId}
             contexto="categorias"
-            versao={2}
             passos={PASSOS_TUTORIAL}
           />
         }
@@ -480,6 +519,7 @@ export default function CategoriasPage() {
                       reproduzindo={audioPlayback.reproduzindoId === botao.id}
                       carregandoAudio={audioPlayback.carregandoId === botao.id}
                       audioOcupado={audioPlayback.audioOcupado}
+                      favoritosCarregando={favoritosCarregando}
                     />
                   </div>
                 ))}

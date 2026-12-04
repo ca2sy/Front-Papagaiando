@@ -8,6 +8,7 @@ import {
   ouvirFavoritos,
 } from "../services/favoritos";
 import { FiVolume2 } from "react-icons/fi";
+import { aviso } from "./Aviso";
 
 export default function BotaoFala({
   botao,
@@ -18,12 +19,14 @@ export default function BotaoFala({
   reproduzindo = false,
   carregandoAudio = false,
   audioOcupado = false,
+  favoritosCarregando = false,
   dataTour,
   dataTourFavorito,
 }) {
   const [favoritado, setFavoritado] = useState(() =>
     ehFavorito(perfilId, botao.id),
   );
+  const [salvandoFavorito, setSalvandoFavorito] = useState(false);
 
   // Mantém o coração certo se o favorito mudar em outro lugar da tela
   useEffect(() => {
@@ -32,9 +35,24 @@ export default function BotaoFala({
     return ouvirFavoritos(atualizar);
   }, [perfilId, botao.id]);
 
-  const toggleFavorito = (e) => {
+  const toggleFavorito = async (e) => {
     e.stopPropagation();
-    setFavoritado(alternarFavorito(perfilId, botao, categoriaId));
+    if (salvandoFavorito || favoritosCarregando) return;
+
+    setSalvandoFavorito(true);
+    try {
+      const ficouFavoritado = await alternarFavorito(
+        perfilId,
+        botao,
+        categoriaId,
+      );
+      setFavoritado(ficouFavoritado);
+    } catch (error) {
+      console.error("Erro ao atualizar favorito:", error);
+      aviso(error.message || "Não foi possível atualizar o favorito.", "erro");
+    } finally {
+      setSalvandoFavorito(false);
+    }
   };
 
   return (
@@ -112,6 +130,8 @@ export default function BotaoFala({
                 : `Favoritar ${botao.nome}`
             }
             aria-pressed={favoritado}
+            aria-busy={salvandoFavorito || favoritosCarregando}
+            disabled={salvandoFavorito || favoritosCarregando}
             className="ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pink-500 text-lg transition-transform hover:scale-110"
           >
             {favoritado ? <FaHeart /> : <FaRegHeart />}

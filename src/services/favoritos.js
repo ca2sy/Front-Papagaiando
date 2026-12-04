@@ -1,19 +1,82 @@
-// Favoritos de cada perfil, guardados no navegador (localStorage).
-// TODO: mover para o back-end quando houver rota de favoritos.
-//
-// Cada favorito é uma cópia do botão + categoriaId. As funções de
-// sincronização abaixo mantêm essa cópia igual ao botão real.
+import { API_BASE_URL, getApiError } from "./api";
 
 const EVENTO = "favoritosAtualizados";
 const chave = (perfilId) => `favoritos:${perfilId}`;
+const chaveMigracao = (perfilId) => `favoritos:migrados:${perfilId}`;
 const mesmoId = (a, b) => String(a) === String(b);
+const filasPorPerfil = new Map();
+
+function enfileirar(perfilId, operacao) {
+  const id = String(perfilId);
+  const anterior = filasPorPerfil.get(id) || Promise.resolve();
+  const atual = anterior.catch(() => {}).then(operacao);
+  filasPorPerfil.set(id, atual);
+
+  return atual.finally(() => {
+    if (filasPorPerfil.get(id) === atual) filasPorPerfil.delete(id);
+  });
+}
+
+function obterToken() {
+  const token = localStorage.getItem("token");
+  if (!token) throw new Error("Sua sessão expirou. Entre novamente.");
+  return token;
+}
+
+function urlFavoritos(perfilId) {
+  return `${API_BASE_URL}/perfis/${encodeURIComponent(perfilId)}/favoritos`;
+}
+
+async function buscarNoServidor(perfilId, token) {
+  const response = await fetch(urlFavoritos(perfilId), {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      await getApiError(response, "Não foi possível carregar os favoritos."),
+    );
+  }
+
+  const favoritos = await response.json();
+  if (!Array.isArray(favoritos)) {
+    throw new Error("A resposta do servidor para os favoritos é inválida.");
+  }
+
+  return favoritos;
+}
+
+async function enviarFavorito(perfilId, botaoId, token, method) {
+  const response = await fetch(
+    `${urlFavoritos(perfilId)}/${encodeURIComponent(botaoId)}`,
+    {
+      method,
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  if (!response.ok) {
+    const error = new Error(
+      await getApiError(response, "Não foi possível atualizar o favorito."),
+    );
+    error.status = response.status;
+    throw error;
+  }
+}
 
 export function lerFavoritos(perfilId) {
+  return lerCacheFavoritos(perfilId) || [];
+}
+
+function lerCacheFavoritos(perfilId) {
   try {
-    const salvos = JSON.parse(localStorage.getItem(chave(perfilId)) || "[]");
-    return Array.isArray(salvos) ? salvos : [];
+    const valor = localStorage.getItem(chave(perfilId));
+    if (valor === null) return null;
+
+    const salvos = JSON.parse(valor);
+    return Array.isArray(salvos) ? salvos : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -33,6 +96,71 @@ function salvarSeMudou(perfilId, antes, depois) {
   }
 }
 
+function sincronizarComServidor(perfilId) {
+  return enfileirar(perfilId, async () => {
+    const cache = lerCacheFavoritos(perfilId);
+    if (
+      cache !== null &&
+      localStorage.getItem(chaveMigracao(perfilId)) === "sim"
+    ) {
+      return cache;
+    }
+
+    const token = obterToken();
+    let favoritos = await buscarNoServidor(perfilId, token);
+    const locais = lerCacheFavoritos(perfilId);
+
+    if (localStorage.getItem(chaveMigracao(perfilId)) !== "sim") {
+      const idsDoServidor = new Set(favoritos.map((item) => String(item.id)));
+      const favoritosLocais = locais || [];
+      let importou = false;
+
+      for (const botao of favoritosLocais) {
+        if (idsDoServidor.has(String(botao.id))) continue;
+
+        try {
+          await enviarFavorito(perfilId, botao.id, token, "PUT");
+          idsDoServidor.add(String(botao.id));
+          importou = true;
+        } catch (error) {
+          if (error.status !== 404) throw error;
+          console.warn(
+            `Favorito local ignorado porque o botão ${botao.id} não existe mais.`,
+          );
+        }
+      }
+
+      if (importou) favoritos = await buscarNoServidor(perfilId, token);
+      localStorage.setItem(chaveMigracao(perfilId), "sim");
+    }
+
+    salvarFavoritos(perfilId, favoritos);
+    return favoritos;
+  });
+}
+
+export function carregarFavoritos(perfilId, aoFalharSincronizacao) {
+  if (!perfilId) {
+    return Promise.reject(new Error("Não foi possível identificar o perfil."));
+  }
+
+  const locais = lerCacheFavoritos(perfilId);
+  const migrados = localStorage.getItem(chaveMigracao(perfilId)) === "sim";
+
+  if (locais !== null) {
+    if (!migrados) {
+      sincronizarComServidor(perfilId).catch((error) => {
+        console.error("Erro ao sincronizar favoritos:", error);
+        aoFalharSincronizacao?.(error);
+      });
+    }
+
+    return Promise.resolve(locais);
+  }
+
+  return sincronizarComServidor(perfilId);
+}
+
 export function ouvirFavoritos(callback) {
   window.addEventListener(EVENTO, callback);
   return () => window.removeEventListener(EVENTO, callback);
@@ -42,20 +170,40 @@ export function ehFavorito(perfilId, botaoId) {
   return lerFavoritos(perfilId).some((f) => mesmoId(f.id, botaoId));
 }
 
-// Adiciona ou remove. Devolve true se ficou favoritado.
-export function alternarFavorito(perfilId, botao, categoriaId) {
-  const lista = lerFavoritos(perfilId);
+export function invalidarCacheFavoritos(perfilId) {
+  try {
+    localStorage.removeItem(chaveMigracao(perfilId));
+  } catch (error) {
+    console.error("Erro ao invalidar o cache de favoritos:", error);
+  }
+}
 
-  if (lista.some((f) => mesmoId(f.id, botao.id))) {
-    salvarFavoritos(perfilId, lista.filter((f) => !mesmoId(f.id, botao.id)));
-    return false;
+// Adiciona ou remove no servidor e no cache. Devolve true se ficou favoritado.
+export function alternarFavorito(perfilId, botao, categoriaId) {
+  if (!perfilId) {
+    return Promise.reject(new Error("Não foi possível identificar o perfil."));
   }
 
-  salvarFavoritos(perfilId, [
-    ...lista,
-    { ...botao, categoriaId: botao.categoriaId ?? categoriaId ?? null },
-  ]);
-  return true;
+  return enfileirar(perfilId, async () => {
+    const token = obterToken();
+    const lista = lerFavoritos(perfilId);
+
+    if (lista.some((item) => mesmoId(item.id, botao.id))) {
+      await enviarFavorito(perfilId, botao.id, token, "DELETE");
+      salvarFavoritos(
+        perfilId,
+        lista.filter((item) => !mesmoId(item.id, botao.id)),
+      );
+      return false;
+    }
+
+    await enviarFavorito(perfilId, botao.id, token, "PUT");
+    salvarFavoritos(perfilId, [
+      ...lista,
+      { ...botao, categoriaId: botao.categoriaId ?? categoriaId ?? null },
+    ]);
+    return true;
+  });
 }
 
 // Botão editado: atualiza nome/imagem/áudio do favorito
@@ -100,6 +248,7 @@ export function sincronizarFavoritosDasCategorias(perfilId, categorias) {
 export function apagarFavoritosDoPerfil(perfilId) {
   try {
     localStorage.removeItem(chave(perfilId));
+    localStorage.removeItem(chaveMigracao(perfilId));
   } catch {
     // ignora
   }
