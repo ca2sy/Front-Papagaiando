@@ -407,7 +407,7 @@ export default function CategoriasPage() {
         }
       />
 
-      <main className="mx-auto w-full px-5 pb-16 pt-8 font-['Poppins'] sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full px-3 pb-16 pt-8 font-['Poppins'] sm:px-8 sm:pt-10">
         <BotaoVoltar
           texto="Trocar perfil"
           onClick={() => navigate("/meus-perfis")}
@@ -535,7 +535,7 @@ export default function CategoriasPage() {
           </div>
 
           {categorias.length > 0 ? (
-            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-7">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-7">
               {categoriasVisiveis.map((categoria, index) => (
                 <div key={categoria.id} className="relative">
                   <CategoriaCard
@@ -622,7 +622,7 @@ function CategoriaCard({ categoria, onClick, editando, dataTour }) {
       }
       className="group flex w-full flex-col items-center gap-3 text-center"
     >
-      <div className="relative flex aspect-[5/3] w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-[#365FB3]/25 bg-white p-4 transition hover:border-[#365FB3] hover:shadow-md">
+      <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-[#365FB3]/25 bg-white p-3 transition hover:border-[#365FB3] hover:shadow-md sm:aspect-[5/3] sm:p-4">
         <img
           src={categoria.urlImagem}
           alt=""
@@ -633,7 +633,7 @@ function CategoriaCard({ categoria, onClick, editando, dataTour }) {
         {editando && <SeloEditar />}
       </div>
 
-      <span className="text-sm font-semibold text-[#1F3F80] sm:text-base">
+      <span className="text-base font-semibold text-[#1F3F80]">
         {categoria.nome}
       </span>
     </button>

@@ -65,7 +65,7 @@ export default function BotaoFala({
         <img
           src={botao.urlImagem}
           alt={botao.nome}
-          className="h-full w-full object-contain p-4 sm:p-5"
+          className="h-full w-full object-contain p-3 sm:p-5"
           onError={(e) => {
             e.target.src = "https://via.placeholder.com/200?text=📻";
           }}
@@ -97,7 +97,7 @@ export default function BotaoFala({
       </button>
 
       <div className="mt-3 flex items-center justify-between w-full">
-        <h3 className="font-medium text-sm text-blue-900 truncate">
+        <h3 className="min-w-0 truncate font-medium text-base text-blue-900 sm:text-sm">
           {botao.nome}
         </h3>
 
@@ -112,7 +112,7 @@ export default function BotaoFala({
                 : `Favoritar ${botao.nome}`
             }
             aria-pressed={favoritado}
-            className="ml-2 p-1 text-pink-500 text-lg transition-transform hover:scale-110"
+            className="ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pink-500 text-lg transition-transform hover:scale-110"
           >
             {favoritado ? <FaHeart /> : <FaRegHeart />}
           </button>
