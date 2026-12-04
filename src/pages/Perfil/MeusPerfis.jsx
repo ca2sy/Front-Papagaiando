@@ -232,16 +232,30 @@ export default function MeusPerfis() {
       </header>
 
       <main className="mx-auto min-h-[calc(100dvh-64px)] w-full max-w-6xl px-5 pb-8 pt-8 sm:px-8">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          {gerenciando ? (
+        {gerenciando && (
+          <div className="mb-4">
             <BotaoVoltar
               texto="Voltar"
               onClick={() => setGerenciando(false)}
             />
-          ) : (
-            <span />
-          )}
-          <div ref={opcoesRef} className="relative">
+          </div>
+        )}
+
+        <div className="mb-3 flex items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <h1 className="mb-2 text-3xl font-bold text-[#1f3f80] sm:text-4xl">
+              {gerenciando ? "Gerenciar perfis" : "Quem vai se comunicar?"}
+            </h1>
+            <p className="text-sm text-[#607b92] sm:text-base">
+              {gerenciando
+                ? "Toque no lápis para editar um perfil ou escolha excluir. Voltar retorna à seleção de perfil."
+                : perfis.length === 0
+                  ? "Crie o primeiro perfil para começar."
+                  : "Escolha um perfil para entrar. Para editar, abra as opções de gerenciamento."}
+            </p>
+          </div>
+
+          <div ref={opcoesRef} className="relative shrink-0">
             <button
               type="button"
               onClick={() => setOpcoesAbertas((abertas) => !abertas)}
@@ -296,25 +310,16 @@ export default function MeusPerfis() {
           </div>
         </div>
 
-        <div className="mb-2">
-          <h1 className="mb-2 text-3xl font-bold text-[#1f3f80] sm:text-4xl">
-            {gerenciando ? "Gerenciar perfis" : "Quem vai se comunicar?"}
-          </h1>
-          <p className="text-sm text-[#607b92] sm:text-base">
-            {gerenciando
-              ? "Toque no lápis para editar um perfil ou escolha excluir. Voltar retorna à seleção de perfil."
-              : perfis.length === 0
-                ? "Crie o primeiro perfil para começar."
-                : "Escolha um perfil para entrar. Para editar, abra as opções de gerenciamento."}
-          </p>
-        </div>
-
         {/* Cartões de perfis */}
-        <ul className="mx-auto mb-8 grid w-full grid-cols-1 justify-center gap-4 py-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="mx-auto mb-8 grid w-full grid-cols-1 justify-center gap-2 py-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {perfis.map((perfil) => (
             <li
               key={perfil.id}
-              className={`relative flex min-h-56 flex-col items-center justify-between rounded-2xl border border-[#365FB3]/15 bg-white px-4 py-5 shadow-sm ${
+              className={`relative mx-auto flex w-full flex-col items-center justify-between rounded-2xl border border-[#365FB3]/15 bg-white px-2 py-2 shadow-sm sm:mx-0 sm:max-w-none sm:min-h-56 sm:px-4 sm:py-5 ${
+                gerenciando
+                  ? "max-w-xs min-h-56"
+                  : "aspect-square max-w-44 min-h-0 sm:aspect-auto"
+              } ${
                 gerenciando
                   ? ""
                   : "transition hover:border-[#365FB3]/50 hover:shadow-md"
@@ -323,7 +328,7 @@ export default function MeusPerfis() {
               {gerenciando ? (
                 <div className="flex w-full flex-1 flex-col items-center justify-center gap-3">
                   <Avatar perfil={perfil} />
-                  <span className="max-w-full truncate text-center text-lg font-semibold text-[#1f3f80]">
+                  <span className="max-w-full truncate text-center text-sm font-semibold text-[#1f3f80] sm:text-lg">
                     {perfil.nome}
                   </span>
                 </div>
@@ -331,11 +336,11 @@ export default function MeusPerfis() {
                 <button
                   type="button"
                   onClick={() => abrirPerfil(perfil)}
-                  className="flex w-full flex-1 flex-col items-center justify-center gap-3 rounded-xl focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3]"
+                  className="flex w-full flex-1 flex-col items-center justify-center gap-2 rounded-xl focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3] sm:gap-3"
                   aria-label={`Entrar no perfil ${perfil.nome}`}
                 >
                   <Avatar perfil={perfil} />
-                  <span className="max-w-full truncate text-center text-lg font-semibold text-[#1f3f80]">
+                  <span className="max-w-full truncate text-center text-base font-semibold text-[#1f3f80] sm:text-lg">
                     {perfil.nome}
                   </span>
                 </button>
@@ -373,10 +378,16 @@ export default function MeusPerfis() {
               <button
                 type="button"
                 onClick={() => setAcaoProtegida({ tipo: "criar-perfil" })}
-                className="flex min-h-56 w-full flex-col items-center justify-center gap-5 rounded-2xl border border-dashed border-[#9dc3dd] bg-[#cfe5f5] px-5 py-6 text-[#365FB3] transition hover:border-[#365FB3] hover:bg-[#bedef3] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3]"
+                className="mx-auto flex aspect-square w-full max-w-44 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#9dc3dd] bg-[#cfe5f5] px-2 py-2 text-[#365FB3] transition hover:border-[#365FB3] hover:bg-[#bedef3] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#365FB3] sm:mx-0 sm:aspect-auto sm:max-w-none sm:min-h-56 sm:gap-5 sm:px-5 sm:py-6"
               >
-                <FiPlus size={40} strokeWidth={1.8} aria-hidden="true" />
-                <span className="text-lg font-semibold">Criar perfil</span>
+                <FiPlus
+                  className="h-9 w-9 sm:h-10 sm:w-10"
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+                <span className="text-base font-semibold sm:text-lg">
+                  Criar perfil
+                </span>
               </button>
             </li>
           )}
@@ -424,7 +435,7 @@ export default function MeusPerfis() {
 // Foto do perfil; se não houver foto (ou ela não carregar), mostra a inicial.
 function Avatar({ perfil }) {
   const [falhou, setFalhou] = useState(false);
-  const classes = "h-20 w-20 rounded-full object-cover";
+  const classes = "h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20";
 
   if (!perfil.urlFoto || falhou) {
     return (
